@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Turn redacted mailbox folder counts from CSV into an evidence JSON batch, locally in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Mailbox Folder Count Converter</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172631; background: #eef4f4; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 46rem; margin: 0 auto; padding: 3rem 1rem; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.5rem); line-height: 1.12; margin: 0 0 .65rem; }
+    p { line-height: 1.55; }
+    form { background: #fff; border: 1px solid #c9d7d9; border-radius: .8rem; padding: clamp(1rem, 4vw, 1.75rem); }
+    label { display: block; font-weight: 650; margin: 0 0 .35rem; }
+    input, textarea, button { font: inherit; }
+    input[type="text"], textarea { width: 100%; border: 1px solid #758991; border-radius: .35rem; padding: .6rem; }
+    input[type="file"] { max-width: 100%; margin: 0 0 .8rem; }
+    textarea { display: block; min-height: 8rem; resize: vertical; font: .9rem ui-monospace, monospace; }
+    code { overflow-wrap: anywhere; }
+    .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; margin: .85rem 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    button { color: #114743; background: #fff; border: 1px solid #4d817c; border-radius: .35rem; padding: .55rem .85rem; cursor: pointer; }
+    button[type="submit"] { color: #fff; background: #114743; }
+    button:disabled { color: #5c686c; border-color: #c9d7d9; cursor: default; }
+    :focus-visible { outline: 3px solid #2766c3; outline-offset: 2px; }
+    #status { min-height: 1.55em; margin: .6rem 0; }
+    #status[data-error] { color: #9e2828; }
+    a { color: #114743; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mailbox Folder Count Converter</h1>
+    <p>Turn redacted mailbox counts from CSV into a JSON evidence batch. Files and pasted data stay in this browser.</p>
+    <form id="converter">
+      <label for="file">Open a local CSV file</label>
+      <input id="file" type="file" accept=".csv,text/csv">
+      <label for="csv">CSV input</label>
+      <textarea id="csv" spellcheck="false" aria-describedby="header" required></textarea>
+      <details id="header">
+        <summary>Expected CSV headers</summary>
+        <p><code>mailbox,item,coverage_confirmed,source_count,approved_exclusions,target_count,skipped_items</code></p>
+        <p>Use redacted mailbox and folder labels. Set coverage to <code>true</code> only after checking the source reports. Leave a target or skip count blank when the evidence is missing.</p>
+      </details>
+      <div class="dates">
+        <div><label for="source">Source cutoff</label><input id="source" type="text" placeholder="2026-11-11T18:00:00Z" aria-describedby="cutoff-help"></div>
+        <div><label for="target">Target cutoff</label><input id="target" type="text" placeholder="2026-11-11T12:00:00-06:00" aria-describedby="cutoff-help"></div>
+      </div>
+      <p id="cutoff-help">Use an ISO timestamp with seconds and a time zone. Leave the cutoff blank if it is unknown.</p>
+      <div class="actions">
+        <button type="submit">Convert to JSON</button>
+        <button id="example" type="button">Use a fictional example</button>
+        <button id="download" type="button" disabled>Download JSON</button>
+      </div>
+      <p id="status" role="status"></p>
+      <label for="json">JSON output</label>
+      <textarea id="json" readonly spellcheck="false"></textarea>
+    </form>
+    <p>See the <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md">sample evidence report</a> for an example of how to interpret folder counts, skips and alias destinations.</p>
+  </main>
+  <script>
+    const columns = ["mailbox", "item", "coverage_confirmed", "source_count", "approved_exclusions", "target_count", "skipped_items"];
+    const form = document.querySelector("#converter");
+    const file = document.querySelector("#file");
+    const csvInput = document.querySelector("#csv");
+    const source = document.querySelector("#source");
+    const target = document.querySelector("#target");
+    const output = document.querySelector("#json");
+    const download = document.querySelector("#download");
+    const status = document.querySelector("#status");
+
+    function parseCsv(input) {
+      const csv = input.replace(/^\uFEFF/, "");
+      const field = /(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r\n|[\r\n]|$)/y;
+      const rows = [];
+      let row = [];
+      while (field.lastIndex < csv.length) {
+        const match = field.exec(csv);
+        if (!match) throw new Error(`Invalid CSV quoting on row ${rows.length + 1}.`);
+        const [, quoted, plain, separator] = match;
+        row.push(quoted === undefined ? plain : quoted.replaceAll('""', '"'));
+        if (separator === "," && field.lastIndex < csv.length) continue;
+        if (separator === ",") row.push("");
+        if (row.length > 1 || row[0] !== "") rows.push(row);
+        row = [];
+      }
+      return rows;
+    }
+
+    function cutoff(value, label) {
+      const text = value.trim();
+      if (!text) return null;
+      const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(text);
+      if (match && !match[1].startsWith("0000")) {
+        const utc = new Date(`${match[1]}Z`);
+        if (Number.isFinite(utc.valueOf()) && utc.toISOString().slice(0, 19) === match[1]) return text;
+      }
+      throw new Error(`${label} needs a valid date, time and time zone.`);
+    }
+
+    function count(text, column, rowNumber) {
+      if (text === "" && (column === "target_count" || column === "skipped_items")) return null;
+      const value = Number(text);
+      if (/^\d+$/.test(text) && Number.isSafeInteger(value)) return value;
+      throw new Error(`Row ${rowNumber}: ${column} needs a whole number from 0 to ${Number.MAX_SAFE_INTEGER}.`);
+    }
+
+    function convert(input, sourceCutoff, targetCutoff) {
+      const rows = parseCsv(input);
+      const header = rows.shift();
+      if (header?.length !== columns.length || !columns.every((column, index) => header[index] === column)) {
+        throw new Error("Use the expected CSV headers in the order shown above.");
+      }
+      if (!rows.length) throw new Error("Add at least one folder row.");
+      const seen = new Set();
+      const checks = rows.map((row, index) => {
+        const rowNumber = index + 2;
+        if (row.length !== columns.length) throw new Error(`Row ${rowNumber} needs seven CSV fields.`);
+        const [mailbox, item, coverage, sourceCount, exclusions, targetCount, skipped] = row.map(value => value.trim());
+        const key = JSON.stringify([mailbox, item]);
+        if (!mailbox || !item || seen.has(key)) throw new Error(`Row ${rowNumber} needs a unique mailbox and folder pair.`);
+        seen.add(key);
+        const confirmed = coverage.toLowerCase();
+        if (confirmed !== "true" && confirmed !== "false") throw new Error(`Row ${rowNumber}: coverage_confirmed needs true or false.`);
+        const source_count = count(sourceCount, "source_count", rowNumber);
+        const approved_exclusions = count(exclusions, "approved_exclusions", rowNumber);
+        if (approved_exclusions > source_count) throw new Error(`Row ${rowNumber}: approved exclusions exceed the source count.`);
+        return {
+          mailbox, kind: "folder", item, coverage_confirmed: confirmed === "true", source_count, approved_exclusions,
+          target_count: count(targetCount, "target_count", rowNumber),
+          skipped_items: count(skipped, "skipped_items", rowNumber),
+        };
+      });
+      return { source_cutoff: cutoff(sourceCutoff, "Source cutoff"), target_cutoff: cutoff(targetCutoff, "Target cutoff"), checks };
+    }
+
+    function clearOutput() {
+      output.value = "";
+      download.disabled = true;
+      status.textContent = "";
+      delete status.dataset.error;
+    }
+
+    function showError(message) {
+      status.dataset.error = "";
+      status.textContent = message;
+    }
+
+    form.addEventListener("input", clearOutput);
+    file.addEventListener("change", async () => {
+      const selected = file.files[0];
+      if (!selected) return;
+      const previousInput = csvInput.value;
+      try {
+        const contents = new TextDecoder("utf-8", { fatal: true }).decode(await selected.arrayBuffer());
+        if (file.files[0] !== selected || csvInput.value !== previousInput) return;
+        csvInput.value = contents;
+        clearOutput();
+      } catch {
+        if (file.files[0] === selected) showError("Open a valid UTF-8 CSV file or paste the contents.");
+      }
+    });
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      clearOutput();
+      try {
+        const batch = convert(csvInput.value, source.value, target.value);
+        output.value = `${JSON.stringify(batch, null, 2)}\n`;
+        status.textContent = `Converted ${batch.checks.length} folder rows.`;
+        download.disabled = false;
+      } catch (error) {
+        showError(error.message);
+      }
+    });
+
+    document.querySelector("#example").addEventListener("click", () => {
+      file.value = "";
+      csvInput.value = `${columns.join(",")}\nM01,F02,true,100,2,98,1\nM02,"F03, Archive",false,42,0,,`;
+      source.value = "2026-11-11T18:00:00Z";
+      target.value = "2026-11-11T12:00:00-06:00";
+      form.requestSubmit();
+    });
+
+    download.addEventListener("click", () => {
+      const url = URL.createObjectURL(new Blob([output.value], { type: "application/json" }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "mailbox-folder-counts.json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+  </script>
+</body>
+</html>
