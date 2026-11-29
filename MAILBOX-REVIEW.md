@@ -45,6 +45,22 @@ and which counts, skips and alias records your administrator can export.
 I'll confirm which evidence can be compared and quote the review in
 writing.
 
+### If you use a Cablenet mailbox
+
+Cablenet says its email service ends December 31, 2026. It advises
+customers to export items they want to keep and says forwarding ends at
+the shutdown. Cablenet will accept backup retrieval requests during its
+three-month retention period. Its notice says remaining data will be deleted
+after March 31, 2027. [Cablenet’s notice and migration guide](https://cablenet.com.cy/en/discontinuation-of-cablenet-email-account-service/)
+
+Before access ends, have your administrator record what was exported,
+which folders it covers and when the counts were taken. Keep forwarding
+and destination delivery checks separate from the history comparison.
+If you rely on a backup after shutdown, confirm which folders are in the
+restored copy before comparing counts. For a written batch review, tell
+me which destination and report types you have. I’ll confirm scope and
+price before you send any files.
+
 ## Request a written scope
 
 [Email Robert for a written scope](mailto:orderreliabilitysprint@gmail.com?subject=GitHub%20mailbox%20review&body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20request%20a%20written%20scope%20for%20a%20mailbox%20migration%20evidence%20review.%0D%0A%0D%0ASource%20and%20destination%20email%20providers%3A%0D%0ACutover%20date%20and%20time%20zone%3A%0D%0ANumber%20of%20mailboxes%3A%0D%0AAvailable%20reports%20%28high-level%20only%29%3A%0D%0AWho%20will%20approve%20the%20scope%20and%20payment%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A).
