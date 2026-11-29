@@ -59,6 +59,8 @@ Moving from Amazon WorkMail? [See the tested cutover example](sample-review.md#r
 
 ### Prepare folder counts from a spreadsheet
 
+[Download the free converter ZIP](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Folder-Count-Converter.zip) with a fictional CSV and a quick start.
+
 Use the free [CSV preparation script](prepare_folder_counts.py) with Python 3.11 or later. Once your administrator has mapped folders, redacted identifiers, and reviewed coverage, save a UTF-8 CSV with these headers. The following rows are fictional.
 
 ```csv
