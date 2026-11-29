@@ -14,6 +14,12 @@ Delivery takes two business days after written scope approval and receipt of the
 
 Start with the migration window and time zone, the number of mailboxes, and which reports your administrator can export. A comparison needs source and destination counts for the same cutoff, the approved folder map and exclusions, and any available skip and alias records. Use anonymous references in place of mailbox addresses. [See the fictional sample and export fields](sample-review.md#check-your-export-fields).
 
+If the website and mailboxes move together, ask your administrator to
+record the last mailbox sync and the live delivery checks separately.
+Keep the mailbox snapshots with the agreed cutoff for the historical
+count review. [Open the free folder-count converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/) to prepare
+a redacted JSON batch.
+
 ### If you use a Batelnet mailbox
 
 BTC Bahamas schedules three separate deadlines for `batelnet.bs` in
