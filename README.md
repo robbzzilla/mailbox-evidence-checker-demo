@@ -5,6 +5,8 @@ This sample shows how to compare redacted folder counts and alias destinations a
 [Watch the walkthrough](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/tag/demo-v1) | [Read the sample report](sample-review.md) | [Download the fictional sample (ZIP)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Evidence-Checker-Fictional-Sample.zip) | [See fictional checker results (PNG)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox.Evidence.Checker.Preview.png)
 
 
+[Open the free folder-count CSV converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/) to prepare a JSON evidence batch in your browser.
+
 [Request the $39 offline checker](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
 
 | Item | Expected | Observed |
