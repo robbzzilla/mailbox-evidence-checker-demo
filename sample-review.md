@@ -79,6 +79,19 @@ One migration administrator [reported a zero in a filtered archive export](https
 
 For example, if the source has 40 older messages and the destination export reports zero without confirming it covers the mapped archive folder, set `coverage_confirmed` to false. The checker reports **unverified**. A complete, comparable export that confirms zero reports an **exception**. [Exchange Online folder statistics](https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-exomailboxfolderstatistics?view=exchange-ps) can include hidden items, so confirm what each report counts before treating the totals as comparable.
 
+CodeTwo lists archive migration support to and from Microsoft 365 as
+restored in version 3.3.1.8, released November 26, 2026. Record the tool
+version and which mailbox types the migration job covered before you use
+its reports. [CodeTwo version history](https://www.codetwo.com/office-365-migration/version-history) · [CodeTwo reporting overview](https://www.codetwo.com/userguide/office-365-migration/intro.htm).
+
+In a fictional comparison, the source has 80 items in its primary
+mailbox and 40 in its archive. The destination reports 90 and 30.
+Both combined totals are 120. With confirmed coverage at the same
+cutoff, the checker flags both folder counts. If the archive export
+has uncertain coverage, the archive result is **unverified**. Use
+separate redacted labels for each mapped folder, such as
+`Primary-F01` and `Archive-F01`, and retain both reports.
+
 ### When an alias is missing from a mailbox export
 
 An alias address can belong to a shared mailbox, a group, a mail contact, or another mail-enabled recipient. Ask the administrator which recipient types the export covers and to confirm the destination at the agreed cutoff. [Microsoft documents address conflicts across recipient types](https://learn.microsoft.com/en-us/troubleshoot/exchange/email-alias/proxy-address-being-used).
