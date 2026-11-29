@@ -107,6 +107,14 @@ prepare from those reports.
 
 AWS ends support for Amazon WorkMail on March 31, 2027. Before retiring the source, have your administrator capture folder counts and alias mappings for the users, groups and resources in your migration. Compare the source and destination evidence at an agreed cutoff. [AWS end-of-support notice](https://docs.aws.amazon.com/workmail/latest/adminguide/workmail-end-of-support.html) · [AWS alias inventory reference](https://docs.aws.amazon.com/workmail/latest/APIReference/API_ListAliases.html)
 
+### Check the source export before comparing destination counts
+
+- Check the export job state and confirm that your authorized administrator can open the matching archive in private storage. If access is unverified, record who will check it and when.
+- Record the export start and end times. WorkMail exports can span incoming changes, so reconcile arrivals during that interval against the agreed cutoff before comparing counts.
+- Exported archives cover messages and calendar items. Plan a separate check for contacts and tasks if they are in scope.
+
+For example, an export can report `COMPLETED` while the administrator who needs it for the migration has yet to confirm access. Record the export as completed and archive readability as unverified. [AWS mailbox export guide](https://docs.aws.amazon.com/workmail/latest/adminguide/mail-export.html) · [AWS export status reference](https://docs.aws.amazon.com/workmail/latest/APIReference/API_DescribeMailboxExportJob.html) · [WorkMail cutover checklist](https://ors-mailbox-evidence-checker.deed.page/workmail-migration-checklist.html)
+
 These findings came from running a separate fictional WorkMail migration example through the packaged checker.
 
 | Item | Finding | Evidence |
