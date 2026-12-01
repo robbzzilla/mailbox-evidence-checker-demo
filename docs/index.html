@@ -49,7 +49,7 @@
         <div><label for="source">Source cutoff</label><input id="source" type="text" placeholder="2026-11-11T18:00:00Z" aria-describedby="cutoff-help"></div>
         <div><label for="target">Target cutoff</label><input id="target" type="text" placeholder="2026-11-11T12:00:00-06:00" aria-describedby="cutoff-help"></div>
       </div>
-      <p id="cutoff-help">Use an ISO timestamp with seconds and a time zone. Leave the cutoff blank if it is unknown.</p>
+      <p id="cutoff-help">Use ISO timestamps with seconds and time zones. The source and target cutoffs must identify the same instant. Different time zone offsets can describe the same instant. Leave unknown cutoffs blank. Missing or mismatched cutoffs leave the evidence unverified.</p>
       <div class="actions">
         <button type="submit">Convert to JSON</button>
         <button id="example" type="button">Use a fictional example</button>
