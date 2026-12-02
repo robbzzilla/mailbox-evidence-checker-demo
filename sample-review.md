@@ -70,6 +70,28 @@ Set `coverage_confirmed` to true after checking that both records cover
 the same item, count definition, and reporting cutoff. Keep real mailbox
 addresses and records out of your first message.
 
+### When Gmail shows fewer conversations than messages
+
+Google exposes separate counts for messages and threads with a Gmail
+label. A thread can contain several messages. For a migration into
+Gmail, use the message count for the mapped label when the reports
+cover the same messages and cutoff. If the only available number is a
+thread count, mark coverage unconfirmed and request the message count.
+A label total on its own does not establish the migration cutoff.
+
+These are three fictional outcomes for the same expected 98 messages at
+a shared cutoff, with zero approved exclusions or reported skips.
+
+| Destination evidence | Checker result |
+| --- | --- |
+| 90 threads, message count unavailable | Unverified when coverage is marked unconfirmed |
+| 98 messages with confirmed coverage | Matched |
+| 97 messages with confirmed coverage | Exception |
+
+The checker relies on the coverage flag you provide. Record the count
+unit and cutoff in the evidence before marking coverage confirmed.
+[Google’s Gmail label field reference](https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.labels#Label).
+
 ### When one Gmail message lands in two folders
 
 Check each approved Gmail label against its mapped Exchange Online folder. Gmail can apply multiple labels to a message. Microsoft documents that a message with multiple labels can be copied to multiple folders during this migration.
