@@ -146,6 +146,18 @@ These findings came from running a separate fictional WorkMail migration example
 
 Use substitute labels and prepare the [normalized JSON input](#check-your-export-fields) from administrator reports. The checker reports folder-count and alias findings. Your migration administrator verifies individual messages, contacts, and live delivery separately. [Review the $39 license and delivery terms](README.md#request-the-offline-checker-for-your-team) · [Request a written purchase](mailto:orderreliabilitysprint@gmail.com?subject=Mailbox%20checker%20purchase&body=Hi%20Robert%2C%0D%0A%0D%0AI%20would%20like%20to%20request%20the%20%2439%20Mailbox%20Evidence%20Checker%20after%20reading%20the%20Amazon%20WorkMail%20cutover%20example.%0D%0A%0D%0APurchasing%20organization%3A%0D%0AIntended%20use%20%28own%20migration%20or%20client%20work%29%3A%0D%0ABilling%20contact%3A%0D%0A).
 
+### When Google marks the import Completed
+
+Google Workspace's user report summarizes the import for the whole user. A **Completed** status can still have messages or labels that did not import. The detailed log lists issues when one is generated. Google says a detailed log is omitted if every item was imported or skipped, so a missing log alone leaves skip coverage unverified. [Google's email import report guide](https://knowledge.workspace.google.com/admin/migrate/understand-email-data-import-reports)
+
+| Fictional evidence at the agreed cutoff | Checker finding |
+| --- | --- |
+| The user report shows 98 successful imports. There is no separate count for the mapped destination folder. | **Unverified** |
+| The mapped source folder has 100 items, with two approved exclusions. The destination inventory confirms 98 comparable items and the administrator confirms zero relevant skips. | **Matched** |
+| The counts still match at 98. The administrator confirms one skipped item that needs a disposition. | **Review skips** |
+
+Use the import report to identify items to recheck. Ask your administrator for comparable counts from the mapped source and destination, plus the disposition of any skips. Use substitute labels and redacted totals if you request the checker.
+
 ## Use this review for your cutover
 
 [Request the $250 written review](README.md#fixed-price-mailbox-migration-review) for one Google Workspace to Microsoft 365 migration batch of up to five mailboxes. You receive a findings report and one recheck. In your first inquiry, include the cutoff and the reports you have. Keep the records with your administrator until we agree on how to share redacted evidence.
