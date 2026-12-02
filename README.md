@@ -87,14 +87,14 @@ The script prepares folder rows locally. Leave an unknown target count or skip c
 ### Verify the delivered file
 
 The current paid archive is
-`Mailbox Evidence Checker.zip` (4,074 bytes). Its SHA-256 is
-`7ad755c11254fdca316120316a60c782185a3de133fc4d33f5762ab99fd7eb44`. This fingerprint is for the purchased checker.
+`Mailbox Evidence Checker - cutoff precision.zip` (4,315 bytes). Its SHA-256 is
+`ab757b678f1646f09c907ad167e6e59aa5a173d9b23f1e5cd132434987646563`. This fingerprint is for the purchased checker.
 The fictional sample ZIP linked above has its own fingerprint.
 
 On Windows, run this from the folder containing your purchased ZIP.
 
 ```powershell
-Get-FileHash -Algorithm SHA256 -LiteralPath '.\Mailbox Evidence Checker.zip'
+Get-FileHash -Algorithm SHA256 -LiteralPath '.\Mailbox Evidence Checker - cutoff precision.zip'
 ```
 
 Compare the returned hash with the value above before extracting the ZIP.
