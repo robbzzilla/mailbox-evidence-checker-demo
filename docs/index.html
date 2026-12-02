@@ -3,7 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Turn redacted mailbox folder counts from CSV into an evidence JSON batch, locally in your browser.">
+  <meta name="description" content="Convert redacted mailbox folder counts from CSV to evidence JSON in your browser. Try the free sample without uploading data.">
+  <link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Mailbox Folder Count Converter">
+  <meta property="og:description" content="Free browser tool for preparing redacted mailbox migration counts for review. Try a fictional sample and download evidence JSON.">
+  <meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>Mailbox Folder Count Converter</title>
   <style>
@@ -29,6 +34,9 @@
     #status { min-height: 1.55em; margin: .6rem 0; }
     #status[data-error] { color: #9e2828; }
     a { color: #114743; }
+    .next-step { margin-top: 1.25rem; padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c9d7d9; border-radius: .8rem; background: #fff; }
+    .next-step h2 { font-size: 1.25rem; margin: 0; }
+    .order-link { display: inline-block; padding: .55rem .85rem; border-radius: .35rem; background: #114743; color: #fff; font-weight: 650; }
   </style>
 </head>
 <body>
@@ -59,7 +67,15 @@
       <label for="json">JSON output</label>
       <textarea id="json" readonly spellcheck="false"></textarea>
     </form>
-    <p>See the <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md">sample evidence report</a> for an example of how to interpret folder counts, skips and alias destinations. <a href="mailto:orderreliabilitysprint@gmail.com?subject=Mailbox%20checker%20purchase&amp;body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20purchase%20the%20%2439%20Mailbox%20Evidence%20Checker%20for%20internal%20use%20by%20our%20organization.%0D%0A%0D%0APurchasing%20organization%3A%0D%0APerson%20or%20team%20approving%20payment%3A%0D%0ADelivery%20email%20%28if%20different%20from%20this%20address%29%3A%0D%0ARequired%20delivery%20method%20for%20a%20ZIP%20containing%20Python%2C%20if%20any%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A">Request the $39 offline checker by email</a> (<a href="https://ors-mailbox-evidence-checker.deed.page/#order">order without a mail app</a>) or <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/MAILBOX-REVIEW.md">see the $250 written migration review</a>.</p>
+    <section class="next-step" aria-labelledby="review-heading">
+      <h2 id="review-heading">Mailbox Evidence Checker · $39</h2>
+      <p>Use the generated JSON with the offline checker to compare source and target folder counts and flag missing evidence. The license covers internal use by one organization.</p>
+      <div class="actions">
+        <a class="order-link" href="https://ors-mailbox-evidence-checker.deed.page/#order">View purchase instructions</a>
+        <a href="mailto:orderreliabilitysprint@gmail.com?subject=Mailbox%20checker%20purchase&amp;body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20purchase%20the%20%2439%20Mailbox%20Evidence%20Checker%20for%20internal%20use%20by%20our%20organization.%0D%0A%0D%0APurchasing%20organization%3A%0D%0APerson%20or%20team%20approving%20payment%3A%0D%0ADelivery%20email%20%28if%20different%20from%20this%20address%29%3A%0D%0ARequired%20delivery%20method%20for%20a%20ZIP%20containing%20Python%2C%20if%20any%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A">Request by email</a>
+      </div>
+    </section>
+    <p><a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md">Read the fictional review</a> or <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/MAILBOX-REVIEW.md">see the $250 written migration review</a>.</p>
   </main>
   <script>
     const columns = ["mailbox", "item", "coverage_confirmed", "source_count", "approved_exclusions", "target_count", "skipped_items"];
