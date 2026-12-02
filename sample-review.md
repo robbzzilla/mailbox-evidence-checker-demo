@@ -158,6 +158,29 @@ Google Workspace's user report summarizes the import for the whole user. A **Com
 
 Use the import report to identify items to recheck. Ask your administrator for comparable counts from the mapped source and destination, plus the disposition of any skips. Use substitute labels and redacted totals if you request the checker.
 
+### Verify the last sync after a WorkMail-to-Zoho move
+
+Zoho lets an administrator sync a mailbox again after its migration is
+marked **Completed**, where the feature is available. Before sign-off,
+have the administrator record the last sync and capture matching
+source and destination folder counts at the agreed cutoff. Save the
+folder-level failures or exclusions that affect the comparison.
+[Zoho's WorkMail migration guide](https://www.zoho.com/mail/help/adminconsole/amazon-workmail-to-zoho-mail-migration.html)
+
+The fictional source folder below grew from 100 to 103 items between
+18:00 and 18:15 UTC. There are no approved exclusions or reported skips
+in these examples. The checker produced the three results shown.
+
+| Evidence for F01 | Checker result |
+| --- | --- |
+| Source has 103 items at 18:15. The available destination report covers 18:00 and has 100. | **Unverified** |
+| Both reports cover 18:15 and their folder coverage is confirmed. The destination has 100 of 103. | **Exception** |
+| Both reports cover 18:15 with confirmed coverage and 103 items on each side. | **Matched** |
+
+If the later destination report is missing, keep the comparison open
+and name the report needed for recheck. The administrator separately
+verifies message contents, calendars, contacts and live delivery.
+
 ## Use this review for your cutover
 
 [Request the $250 written review](README.md#fixed-price-mailbox-migration-review) for one Google Workspace to Microsoft 365 migration batch of up to five mailboxes. You receive a findings report and one recheck. In your first inquiry, include the cutoff and the reports you have. Keep the records with your administrator until we agree on how to share redacted evidence.
