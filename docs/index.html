@@ -57,7 +57,7 @@
         <div><label for="source">Source cutoff</label><input id="source" type="text" placeholder="2026-11-11T18:00:00Z" aria-describedby="cutoff-help"></div>
         <div><label for="target">Target cutoff</label><input id="target" type="text" placeholder="2026-11-11T12:00:00-06:00" aria-describedby="cutoff-help"></div>
       </div>
-      <p id="cutoff-help">Use ISO timestamps with seconds and time zones. The source and target cutoffs must identify the same instant. Different time zone offsets can describe the same instant. Leave unknown cutoffs blank. Missing or mismatched cutoffs leave the evidence unverified.</p>
+      <p id="cutoff-help">Use ISO timestamps with seconds and time zones. Extra trailing zeros after six fractional digits are allowed. Leave the cutoff blank if it is unknown or cannot be written exactly to microseconds. The source and target cutoffs must identify the same instant, even if they use different time zone offsets. Missing or mismatched cutoffs leave the evidence unverified.</p>
       <div class="actions">
         <button type="submit">Convert to JSON</button>
         <button id="example" type="button">Use a fictional example</button>
@@ -109,12 +109,12 @@
     function cutoff(value, label) {
       const text = value.trim();
       if (!text) return null;
-      const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d{1,6})?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(text);
+      const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:(\.\d{1,6})0*)?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(text);
       if (match && !match[1].startsWith("0000")) {
         const utc = new Date(`${match[1]}Z`);
-        if (Number.isFinite(utc.valueOf()) && utc.toISOString().slice(0, 19) === match[1]) return text;
+        if (Number.isFinite(utc.valueOf()) && utc.toISOString().slice(0, 19) === match[1]) return match[1] + (match[2] ?? "") + match[3];
       }
-      throw new Error(`${label} needs a valid date, time and time zone.`);
+      throw new Error(`${label} needs a valid date, time and time zone, representable exactly to microseconds.`);
     }
 
     function count(text, column, rowNumber) {
