@@ -99,6 +99,7 @@ Where did you find this offer? (optional):</textarea>
     const output = document.querySelector("#json");
     const download = document.querySelector("#download");
     const status = document.querySelector("#status");
+    let pendingFile = null;
 
     function parseCsv(input) {
       const csv = input.replace(/^\uFEFF/, "");
@@ -178,23 +179,35 @@ Where did you find this offer? (optional):</textarea>
     }
 
     form.addEventListener("input", clearOutput);
+    csvInput.addEventListener("input", () => { file.value = ""; });
     file.addEventListener("change", async () => {
       const selected = file.files[0];
       if (!selected) return;
-      const previousInput = csvInput.value;
+      pendingFile = selected;
+      clearOutput();
+      status.textContent = "Reading the selected CSV file...";
       try {
         const contents = new TextDecoder("utf-8", { fatal: true }).decode(await selected.arrayBuffer());
-        if (file.files[0] !== selected || csvInput.value !== previousInput) return;
+        if (file.files[0] !== selected) return;
         csvInput.value = contents;
         clearOutput();
       } catch {
-        if (file.files[0] === selected) showError("Open a valid UTF-8 CSV file or paste the contents.");
+        if (file.files[0] === selected) {
+          file.value = "";
+          showError("Could not read the selected file as UTF-8. The CSV input still contains its previous text.");
+        }
+      } finally {
+        if (pendingFile === selected) pendingFile = null;
       }
     });
 
     form.addEventListener("submit", event => {
       event.preventDefault();
       clearOutput();
+      if (pendingFile && file.files[0] === pendingFile) {
+        showError("Wait for the selected CSV file to finish loading.");
+        return;
+      }
       try {
         const batch = convert(csvInput.value, source.value, target.value);
         output.value = `${JSON.stringify(batch, null, 2)}\n`;
