@@ -51,6 +51,8 @@ The one-time **$39 USD** purchase covers the offline Python checker for one orga
 Use it after your administrator has exported and normalized mapped folder
 counts, skipped items, and alias destinations at a shared cutoff. The
 checker reads one JSON file locally and requires no mailbox sign-in.
+Use cutoffs that are exact to microseconds or coarser. If the only
+available cutoff is finer, mark it unknown instead of rounding it.
 For a written findings report and one recheck, [request the $250 review](#fixed-price-mailbox-migration-review).
 
 Moving from Amazon WorkMail? [See the tested cutover example](sample-review.md#review-an-amazon-workmail-cutover).
