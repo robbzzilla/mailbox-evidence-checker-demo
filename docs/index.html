@@ -20,9 +20,9 @@
     p { line-height: 1.55; }
     form { background: #fff; border: 1px solid #c9d7d9; border-radius: .8rem; padding: clamp(1rem, 4vw, 1.75rem); }
     label { display: block; font-weight: 650; margin: 0 0 .35rem; }
-    input, textarea, button { font: inherit; }
+    input, select, textarea, button { font: inherit; }
     input[type="text"], textarea { width: 100%; border: 1px solid #758991; border-radius: .35rem; padding: .6rem; }
-    input[type="file"] { max-width: 100%; margin: 0 0 .8rem; }
+    input[type="file"], select { max-width: 100%; margin: 0 0 .8rem; }
     textarea { display: block; min-height: 8rem; resize: vertical; font: .9rem ui-monospace, monospace; }
     code { overflow-wrap: anywhere; }
     .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; margin: .85rem 0; }
@@ -44,6 +44,11 @@
     <h1>Mailbox Folder Count Converter</h1>
     <p>Turn redacted mailbox counts from CSV into a JSON evidence batch. Files and pasted data stay in this browser.</p>
     <form id="converter">
+      <label for="file-encoding">CSV file encoding</label>
+      <select id="file-encoding">
+        <option value="utf-8">UTF-8</option>
+        <option value="shift_jis">Japanese (Windows-31J / Shift JIS)</option>
+      </select>
       <label for="file">Open a local CSV file</label>
       <input id="file" type="file" accept=".csv,text/csv">
       <label for="csv">CSV input</label>
@@ -93,13 +98,14 @@ Where did you find this offer? (optional):</textarea>
     const columns = ["mailbox", "item", "coverage_confirmed", "source_count", "approved_exclusions", "target_count", "skipped_items"];
     const form = document.querySelector("#converter");
     const file = document.querySelector("#file");
+    const fileEncoding = document.querySelector("#file-encoding");
     const csvInput = document.querySelector("#csv");
     const source = document.querySelector("#source");
     const target = document.querySelector("#target");
     const output = document.querySelector("#json");
     const download = document.querySelector("#download");
     const status = document.querySelector("#status");
-    let pendingFile = null;
+    let pendingRead = null;
 
     function parseCsv(input) {
       const csv = input.replace(/^\uFEFF/, "");
@@ -180,31 +186,35 @@ Where did you find this offer? (optional):</textarea>
 
     form.addEventListener("input", clearOutput);
     csvInput.addEventListener("input", () => { file.value = ""; });
-    file.addEventListener("change", async () => {
+    async function readCsvFile() {
       const selected = file.files[0];
       if (!selected) return;
-      pendingFile = selected;
+      const reading = { file: selected, encoding: fileEncoding.value };
+      pendingRead = reading;
       clearOutput();
       status.textContent = "Reading the selected CSV file...";
       try {
-        const contents = new TextDecoder("utf-8", { fatal: true }).decode(await selected.arrayBuffer());
-        if (file.files[0] !== selected) return;
+        const bytes = await selected.arrayBuffer();
+        if (pendingRead !== reading || file.files[0] !== selected) return;
+        const contents = new TextDecoder(reading.encoding, { fatal: true }).decode(bytes);
         csvInput.value = contents;
         clearOutput();
       } catch {
-        if (file.files[0] === selected) {
+        if (pendingRead === reading && file.files[0] === selected) {
           file.value = "";
-          showError("Could not read the selected file as UTF-8. The CSV input still contains its previous text.");
+          showError("Could not read the selected file with this encoding. Check the encoding and reopen the file. The CSV input still contains its previous text.");
         }
       } finally {
-        if (pendingFile === selected) pendingFile = null;
+        if (pendingRead === reading) pendingRead = null;
       }
-    });
+    }
+    file.addEventListener("change", readCsvFile);
+    fileEncoding.addEventListener("change", readCsvFile);
 
     form.addEventListener("submit", event => {
       event.preventDefault();
       clearOutput();
-      if (pendingFile && file.files[0] === pendingFile) {
+      if (pendingRead && file.files[0] === pendingRead.file) {
         showError("Wait for the selected CSV file to finish loading.");
         return;
       }
