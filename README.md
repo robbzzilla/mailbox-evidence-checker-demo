@@ -7,7 +7,7 @@ This sample shows how to compare redacted folder counts and alias destinations a
 
 [Open the free folder-count CSV converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/) to prepare a JSON evidence batch in your browser.
 
-[Request the $39 offline checker](https://ors-mailbox-evidence-checker.deed.page/#order) · [See what the checker includes](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
+[Request the $39 offline checker](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order) · [See what the checker includes](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
 
 | Item | Expected | Observed |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Moving from Amazon WorkMail? [See the tested cutover example](sample-review.md#r
 
 [Request the $39 internal-use purchase](mailto:orderreliabilitysprint@gmail.com?subject=Mailbox%20checker%20purchase&body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20purchase%20the%20%2439%20Mailbox%20Evidence%20Checker%20for%20internal%20use%20by%20our%20organization.%0D%0A%0D%0APurchasing%20organization%3A%0D%0APerson%20or%20team%20approving%20payment%3A%0D%0ADelivery%20email%20%28if%20different%20from%20this%20address%29%3A%0D%0ARequired%20delivery%20method%20for%20a%20ZIP%20containing%20Python%2C%20if%20any%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A). If you write from your email app, send to **orderreliabilitysprint@gmail.com** with the subject **Mailbox checker purchase**. Include the purchasing organization, who approves payment, and the delivery email if it differs from the reply address. If your IT policy requires a supplier portal or another approved way to receive a ZIP containing Python, name the method in your request. We confirm delivery, use terms, total and payment instructions in that thread. Keep mailbox files and payment details out of the request. For use on client migrations, [request MSP terms](#use-the-checker-on-client-migrations).
 
-Using webmail? [Copy the purchase request template](https://ors-mailbox-evidence-checker.deed.page/#order).
+Using webmail? [Copy the purchase request template](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order).
 
 ### Prepare folder counts from a spreadsheet
 
