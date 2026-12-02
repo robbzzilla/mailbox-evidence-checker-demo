@@ -137,6 +137,11 @@ Where did you find this offer? (optional):</textarea>
       throw new Error(`${label} needs a valid date, time and time zone, representable exactly to microseconds.`);
     }
 
+    function cutoffInstant(value) {
+      const [, wholeSeconds, fraction = "", zone] = /^(.{19})(?:\.(\d{1,6}))?(Z|[+-]\d{2}:\d{2})$/.exec(value);
+      return `${Date.parse(wholeSeconds + zone)}:${fraction.padEnd(6, "0")}`;
+    }
+
     function count(text, column, rowNumber) {
       if (text === "" && (column === "target_count" || column === "skipped_items")) return null;
       const value = Number(text);
@@ -222,7 +227,14 @@ Where did you find this offer? (optional):</textarea>
       try {
         const batch = convert(csvInput.value, source.value, target.value);
         output.value = `${JSON.stringify(batch, null, 2)}\n`;
-        status.textContent = `Converted ${batch.checks.length} folder rows.`;
+        const rowCount = batch.checks.length;
+        status.textContent = `Converted ${rowCount} folder ${rowCount === 1 ? "row" : "rows"}.`;
+        const { source_cutoff, target_cutoff } = batch;
+        if (!source_cutoff || !target_cutoff) {
+          status.textContent += " A reporting cutoff is missing. The checker will mark every row unverified.";
+        } else if (cutoffInstant(source_cutoff) !== cutoffInstant(target_cutoff)) {
+          status.textContent += " The reporting cutoffs are different. The checker will mark every row unverified.";
+        }
         download.disabled = false;
       } catch (error) {
         showError(error.message);
