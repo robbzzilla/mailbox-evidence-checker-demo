@@ -7,7 +7,7 @@ This sample shows how to compare redacted folder counts and alias destinations a
 
 [Open the free folder-count CSV converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/) to prepare a JSON evidence batch in your browser.
 
-[Request the $39 offline checker](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
+[Request the $39 offline checker](https://ors-mailbox-evidence-checker.deed.page/#order) · [See what the checker includes](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
 
 | Item | Expected | Observed |
 | --- | --- | --- |
