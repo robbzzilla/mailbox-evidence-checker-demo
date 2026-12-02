@@ -60,6 +60,12 @@ Use substitute labels for both alias destinations. Use `null` when the
 observed destination is missing from the evidence. Use `MISSING_ALIAS`
 only when a complete export confirms that the alias is absent.
 
+Use `0` for a folder's `skipped_items` only when the report confirms zero
+skips. If the report has no skip count, use `null`. With confirmed coverage
+and matching counts at the same cutoff, both a positive skip count and
+`null` show **review skips**. Reconcile the recorded skips for a positive
+count. For `null`, ask for the missing skip report before sign-off.
+
 Set `coverage_confirmed` to true after checking that both records cover
 the same item, count definition, and reporting cutoff. Keep real mailbox
 addresses and records out of your first message.
