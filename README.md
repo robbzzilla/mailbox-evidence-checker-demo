@@ -9,6 +9,8 @@ This sample shows how to compare redacted folder counts and alias destinations a
 
 [Request the $39 offline checker](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order) · [See what the checker includes](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
 
+Need to assign findings and record client approval? The [$69 Mailbox Migration Sign-Off Kit](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#sign-off-kit) includes the offline checker, an Excel review workbook and an editable Word sign-off report.
+
 | Item | Expected | Observed |
 | --- | --- | --- |
 | F01 | 98 destination items after two approved exclusions | 98 items |
