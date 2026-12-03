@@ -26,7 +26,7 @@ For a Google Workspace to Microsoft 365 batch, open MigrationWiz Reports
 and export Project Statistics as CSV. The ZIP includes ProjectStats,
 ItemErrors and ItemFolders. Keep the reports with your administrator
 until we agree how to share the needed redacted rows.
-[BitTitan's report guide](https://help.bittitan.com/hc/en-us/articles/57161354232603-MigrationWiz-Reports#download-a-report)
+[BitTitan's report guide](https://help.bittitan.com/hc/en-us/articles/57161354232603-MigrationWiz-Reports)
 
 Note the endpoint that ran each mailbox, the export time, and whether
 the reports cover primary and archive folders. BitTitan's December 2,
