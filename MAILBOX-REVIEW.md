@@ -20,6 +20,26 @@ Keep the mailbox snapshots with the agreed cutoff for the historical
 count review. [Open the free folder-count converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/) to prepare
 a redacted JSON batch.
 
+### If you use MigrationWiz with Microsoft Graph
+
+For a Google Workspace to Microsoft 365 batch, open MigrationWiz Reports
+and export Project Statistics as CSV. The ZIP includes ProjectStats,
+ItemErrors and ItemFolders. Keep the reports with your administrator
+until we agree how to share the needed redacted rows.
+[BitTitan's report guide](https://help.bittitan.com/hc/en-us/articles/57161354232603-MigrationWiz-Reports#download-a-report)
+
+Note the endpoint that ran each mailbox, the export time, and whether
+the reports cover primary and archive folders. BitTitan's December 2,
+2026 guide describes incomplete archive support for this Graph
+migration path. If a required archive has no matching destination
+evidence at the agreed cutoff, its coverage stays unverified. Keep any
+calendar delivery checks separate from message and alias evidence.
+[BitTitan's Graph migration guide](https://help.bittitan.com/hc/en-us/articles/51232462704027-G-Suite-Gmail-API-to-Exchange-Online-using-Graph-API-Microsoft-365-Migration-Guide)
+
+For the $250 review, tell me which of those reports you have and whether
+your destination export separates primary and archive counts. Include
+report types only in the first message.
+
 ### If you use a Batelnet mailbox
 
 BTC Bahamas schedules three separate deadlines for `batelnet.bs` in
