@@ -43,7 +43,7 @@ report types only in the first message.
 If your batch copies calendar items, ask your migration administrator how
 invitation delivery was checked on the first pass and any rerun. BitTitan
 reports that Graph calendar migrations can resend invitations, including
-for past meetings. Folder counts show what moved. Your administrator can
+for past meetings. Folder counts summarize the compared snapshots. Your administrator can
 use a separate message trace for the batch window to see which invitations
 were sent. [BitTitan's calendar invitation advisory](https://help.bittitan.com/hc/en-us/articles/59552539589659-Suppressing-Calendar-Invites-when-using-the-Graph-API-for-Mailbox-Migrations-with-your-Destination-Tenant)
 
