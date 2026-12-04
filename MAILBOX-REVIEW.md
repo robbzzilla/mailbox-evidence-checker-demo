@@ -40,6 +40,13 @@ For the $250 review, tell me which of those reports you have and whether
 your destination export separates primary and archive counts. Include
 report types only in the first message.
 
+If your batch copies calendar items, ask your migration administrator how
+invitation delivery was checked on the first pass and any rerun. BitTitan
+reports that Graph calendar migrations can resend invitations, including
+for past meetings. Folder counts show what moved. Your administrator can
+use a separate message trace for the batch window to see which invitations
+were sent. [BitTitan's calendar invitation advisory](https://help.bittitan.com/hc/en-us/articles/59552539589659-Suppressing-Calendar-Invites-when-using-the-Graph-API-for-Mailbox-Migrations-with-your-Destination-Tenant)
+
 ### If you use a Batelnet mailbox
 
 BTC Bahamas schedules three separate deadlines for `batelnet.bs` in
