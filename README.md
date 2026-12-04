@@ -119,3 +119,13 @@ checker and whether any client needs a copy. We agree on the allowed use
 and price in writing before you order.
 
 [Request MSP client-use terms](mailto:orderreliabilitysprint@gmail.com?subject=Mailbox%20checker%20MSP%20licensing&body=Hi%20Robert%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20request%20terms%20for%20using%20the%20Mailbox%20Evidence%20Checker%20on%20client%20migrations.%0D%0A%0D%0AMSP%20or%20company%20name%3A%0D%0AExpected%20number%20of%20client%20migrations%3A%0D%0AWhich%20teams%20need%20to%20run%20the%20checker%3A%0D%0AWill%20any%20client%20need%20a%20copy%3F%0D%0ADecision-maker%20or%20purchasing%20role%3A%0D%0A%0D%0AI%E2%80%99ll%20keep%20client%20names%2C%20mailbox%20addresses%2C%20and%20exports%20out%20of%20this%20inquiry.). You can also email **orderreliabilitysprint@gmail.com** with the subject **Mailbox checker MSP licensing**. Include the expected number of migrations, who will run the checker, and whether any client needs a copy. Keep client names and reports out of your first message.
+
+## SharePoint Migration Sign-Off
+
+This companion tool compares an independently prepared file inventory with Microsoft SharePoint Migration Tool item reports from one task. It shows missing records, reported failures, conflicting evidence and documented recoveries in later supplied rounds. The offline HTML file exports a row-linked evidence CSV and a plain-text client summary.
+
+In the fictional example, the inventory calls for five files. One has a reported success, one succeeds in the supplied retry report, one fails, one has a skipped status that needs review, and one has no report record. One extra report item is outside the expected inventory. The findings refer to the specific report filenames and CSV records.
+
+The reviewer confirms the successful status value for their report and checks the scope before signing off. The tool reviews supplied evidence. Target content and permissions require separate checks. See [Microsoft's item report documentation](https://learn.microsoft.com/en-us/sharepointmigration/using-the-sharepoint-migration-tool-reports#item-report).
+
+For proposed one-team pricing of $99, [request terms and delivery details by email](mailto:orderreliabilitysprint@gmail.com?subject=SharePoint%20Migration%20Sign-Off%20inquiry). Include your approximate file count and migration tool version. Keep file inventories and tenant data out of the first message.
