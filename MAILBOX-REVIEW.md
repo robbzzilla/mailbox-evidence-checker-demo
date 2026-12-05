@@ -112,6 +112,23 @@ quote any tenant-to-tenant review separately. Keep actual mailbox
 addresses, report files and message contents out of the first inquiry.
 [Microsoft's batch and user status guide](https://learn.microsoft.com/en-us/microsoft-365/migration/migration-orchestrator-5-running-migration#batch-migration-description-values)
 
+### If you import an MBOX file into Kagi Mail
+
+Save the source message count and cutoff for the exact MBOX file. After
+the import, use its label to identify the batch and check Job History
+for failures. Count individual messages on both sides. If you retry the
+file, compare the latest destination total against the same source and
+include each imported message once across the two attempts.
+[Kagi's MBOX import guide](https://help.kagi.com/kagi/mail/index.html#uploading-an-export-file)
+
+For example, a fictional 12-message file with nine messages present
+and three reported failures has three messages to account for. If two
+more messages appear after a retry, 11 are present and one still needs
+review. Check any required labels, flags and read status separately.
+If you have comparable counts and a failure summary, see the inputs
+and $39 one-time license on the [Mailbox Evidence Checker order page](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order).
+
+
 ## Request a written scope
 
 [Email Robert for a written scope](mailto:orderreliabilitysprint@gmail.com?subject=GitHub%20mailbox%20review&body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20request%20a%20written%20scope%20for%20a%20mailbox%20migration%20evidence%20review.%0D%0A%0D%0ASource%20and%20destination%20email%20providers%3A%0D%0ACutover%20date%20and%20time%20zone%3A%0D%0ANumber%20of%20mailboxes%3A%0D%0AAvailable%20reports%20%28high-level%20only%29%3A%0D%0AWho%20will%20approve%20the%20scope%20and%20payment%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A).
