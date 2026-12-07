@@ -124,6 +124,8 @@ and price in writing before you order.
 
 This companion tool compares an independently prepared file inventory with Microsoft SharePoint Migration Tool item reports from one task. It shows missing records, reported failures, conflicting evidence and documented recoveries in later supplied rounds. The offline HTML file exports a row-linked evidence CSV and a plain-text client summary.
 
+Before buying, confirm you have full `ItemReport` CSVs. The initial and retry reports passed to one review must share the same `Task ID` and the same `Migration job ID`. Review reports with different IDs as separate batches.
+
 In the fictional example, the inventory calls for five files. One has a reported success, one succeeds in the supplied retry report, one fails, one has a skipped status that needs review, and one has no report record. One extra report item is outside the expected inventory. The findings refer to the specific report filenames and CSV records.
 
 The reviewer confirms the successful status value for their report and checks the scope before signing off. The tool reviews supplied evidence. Target content and permissions require separate checks. See [Microsoft's item report documentation](https://learn.microsoft.com/en-us/sharepointmigration/using-the-sharepoint-migration-tool-reports#item-report).
