@@ -20,6 +20,8 @@ Keep the mailbox snapshots with the agreed cutoff for the historical
 count review. [Open the free folder-count converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/) to prepare
 a redacted JSON batch.
 
+If your team is preparing its own approval or hold report, the [Mailbox Migration Sign-Off Kit](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-sign-off-kit?utm_source=github&utm_medium=migration-guide&utm_campaign=mailbox-signoff-kit) is $69 for one organization and includes an evidence workbook and a Word report template. [See the fictional sign-off example](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#sign-off-kit).
+
 ### If you use MigrationWiz with Microsoft Graph
 
 For a Google Workspace to Microsoft 365 batch, open MigrationWiz Reports
