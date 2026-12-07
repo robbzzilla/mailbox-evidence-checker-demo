@@ -153,7 +153,7 @@ Where did you find this offer? (optional):</textarea>
     }
 
     function cutoff(value, label) {
-      const text = value.trim();
+      const text = value.trim().replace(/([+-]\d{2})(\d{2})$/, "$1:$2");
       if (!text) return null;
       const match = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:(\.\d{1,6})0*)?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(text);
       if (match && !match[1].startsWith("0000")) {
