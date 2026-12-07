@@ -166,7 +166,7 @@ These findings came from running a separate fictional WorkMail migration example
 | A04 | Exception | A complete destination inventory confirms the alias for resource R01 is absent. |
 | F01 | Review skips | The destination has all 103 expected items after exclusions. The migration report records one skip to review. |
 
-Use substitute labels and prepare the [normalized JSON input](#check-your-export-fields) from administrator reports. The checker reports folder-count and alias findings. Your migration administrator verifies individual messages, contacts, and live delivery separately. [Review the $39 license and delivery terms](README.md#request-the-offline-checker-for-your-team) · [Request a written purchase](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order).
+Use substitute labels and prepare the [normalized JSON input](#check-your-export-fields) from administrator reports. The checker reports folder-count and alias findings. Your migration administrator verifies individual messages, contacts, and live delivery separately. [Buy the $39 checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=sample&utm_campaign=workmail-cutover) · [Review the $39 license and delivery terms](README.md#request-the-offline-checker-for-your-team) · [Request a written purchase](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order).
 
 ### When Google marks the import Completed
 
