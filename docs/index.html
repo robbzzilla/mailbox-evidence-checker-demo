@@ -68,6 +68,7 @@
         <button type="submit">Convert to JSON</button>
         <button id="example" type="button">Use a fictional example</button>
         <button id="download" type="button" disabled>Download JSON</button>
+        <a id="buy-checker" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker" hidden>Compare counts with the $39 checker</a>
       </div>
       <p id="status" role="status"></p>
       <label for="json">JSON output</label>
@@ -132,6 +133,7 @@ Where did you find this offer? (optional):</textarea>
     const target = document.querySelector("#target");
     const output = document.querySelector("#json");
     const download = document.querySelector("#download");
+    const buyChecker = document.querySelector("#buy-checker");
     const status = document.querySelector("#status");
     let pendingRead = null;
 
@@ -208,6 +210,7 @@ Where did you find this offer? (optional):</textarea>
     function clearOutput() {
       output.value = "";
       download.disabled = true;
+      buyChecker.hidden = true;
       status.textContent = "";
       delete status.dataset.error;
     }
@@ -263,6 +266,7 @@ Where did you find this offer? (optional):</textarea>
           status.textContent += " The reporting cutoffs are different. The checker will mark every row unverified.";
         }
         download.disabled = false;
+        buyChecker.hidden = false;
       } catch (error) {
         showError(error.message);
       }
