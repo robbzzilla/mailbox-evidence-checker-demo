@@ -90,10 +90,10 @@ The script prepares folder rows locally. Leave an unknown target count or skip c
 
 ### Verify the delivered file
 
-The current paid archive is
-`Mailbox Evidence Checker - cutoff precision.zip` (4,315 bytes). Its SHA-256 is
-`ab757b678f1646f09c907ad167e6e59aa5a173d9b23f1e5cd132434987646563`. This fingerprint is for the purchased checker.
-The fictional sample ZIP linked above has its own fingerprint.
+The approved cutoff-precision release is
+`Mailbox Evidence Checker - cutoff precision.zip` (4,315 bytes). Its expected SHA-256 is
+`ab757b678f1646f09c907ad167e6e59aa5a173d9b23f1e5cd132434987646563`, verified on the local release archive.
+Use this value to check whether your download matches that release.
 
 On Windows, run this from the folder containing your purchased ZIP.
 
@@ -101,9 +101,9 @@ On Windows, run this from the folder containing your purchased ZIP.
 Get-FileHash -Algorithm SHA256 -LiteralPath '.\Mailbox Evidence Checker - cutoff precision.zip'
 ```
 
-Compare the returned hash with the value above before extracting the ZIP.
-If it differs, reply in the purchase thread with the file name and observed
-hash so we can verify the delivery.
+Compare the returned hash with the expected value before extracting the ZIP.
+If the filename or hash differs, email **orderreliabilitysprint@gmail.com**
+with the filename and observed hash so we can confirm the version you received.
 
 For MSP client work, we confirm the permitted use and price in writing before you order.
 
