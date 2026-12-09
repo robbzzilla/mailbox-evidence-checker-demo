@@ -9,7 +9,7 @@
   <meta property="og:title" content="Mailbox Evidence Checker | Folder Count Converter">
   <meta property="og:description" content="Try the free browser converter for mailbox counts, or order the $39 offline checker to compare source and target evidence.">
   <meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; img-src https://another.directory/badges/listed-light.svg">
   <title>Mailbox Evidence Checker | Folder Count Converter</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172631; background: #eef4f4; }
@@ -43,8 +43,12 @@
   <main>
     <h1>Mailbox Folder Count Converter</h1>
     <p>Turn redacted mailbox counts from CSV into a JSON evidence batch. Files and pasted data stay in this browser.</p>
-    <form id="converter">
-      <p><a href="#order">See the $39 offline checker</a> or <a href="#sign-off-kit">see the $69 sign-off kit</a>.</p>
+    <div class="actions">
+      <a class="order-link" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=demo&amp;utm_campaign=mailbox-checker">Buy Mailbox Evidence Checker for $39</a>
+      <a href="#order">Checker details and requirements</a>
+      <a href="#sign-off-kit">See the $69 sign-off kit</a>
+    </div>
+    <form id="converter" style="margin-top: 1rem">
       <label for="file-encoding">CSV file encoding</label>
       <select id="file-encoding">
         <option value="utf-8">UTF-8</option>
@@ -123,7 +127,7 @@ Where did you find this offer? (optional):</textarea>
       <p><a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=orderreliabilitysprint%40gmail.com&amp;su=Mailbox%20sign-off%20kit%20order&amp;body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20order%20the%20%2469%20Mailbox%20Migration%20Sign-Off%20Kit.%0D%0A%0D%0APurchasing%20organization%3A%0D%0AInvoice%20recipient%20or%20purchasing%20process%3A%0D%0AApproved%20delivery%20email%20for%20the%20ZIP%3A">Open the kit order in Gmail</a></p>
       <p>Using webmail? Send <strong>Mailbox sign-off kit order</strong> to <strong>orderreliabilitysprint@gmail.com</strong> with your organization name, invoice contact, and a delivery address that can receive a ZIP containing Python files. We confirm payment and private delivery in writing.</p>
     </section>
-    <p><a href="https://another.directory/tools/mailbox-evidence-checker" title="Listed on Another Directory"><img src="https://another.directory/badges/listed-light.svg" alt="Listed on Another Directory" width="214" height="48"></a></p>
+    <p><a href="https://another.directory/tools/mailbox-evidence-checker" title="Listed on Another Directory"><img src="https://another.directory/badges/listed-light.svg" alt="Listed on Another Directory" referrerpolicy="no-referrer" width="214" height="48"></a></p>
   </main>
   <script>
     const columns = ["mailbox", "item", "coverage_confirmed", "source_count", "approved_exclusions", "target_count", "skipped_items"];
