@@ -15,8 +15,29 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172631; background: #eef4f4; }
     * { box-sizing: border-box; }
     body { margin: 0; }
-    main { max-width: 46rem; margin: 0 auto; padding: 3rem 1rem; }
-    h1 { font-size: clamp(1.65rem, 5vw, 2.5rem); line-height: 1.12; margin: 0 0 .65rem; }
+    html { scroll-padding-top: 1rem; }
+    main { max-width: 67rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2rem) 3rem; }
+    main > :is(form, section, p) { max-width: 46rem; margin-inline: auto; }
+    nav, .finding div { display: flex; align-items: center; justify-content: space-between; gap: .7rem; flex-wrap: wrap; }
+    nav { padding: 1.15rem 0; border-bottom: 1px solid #bed1d0; font-size: .93rem; }
+    nav a { font-weight: 600; text-underline-offset: .2em; }
+    .brand { display: inline-flex; gap: .5rem; align-items: center; font-weight: 750; color: #114743; }
+    .intro { display: grid; gap: clamp(1.2rem, 4vw, 3rem); align-items: center; padding: clamp(1.5rem, 4vw, 3rem) 0; }
+    @media (min-width: 54rem) { .intro { grid-template-columns: 1fr 1fr; } }
+    h1 { font-size: clamp(2.2rem, 5vw, 3.35rem); line-height: 1.05; letter-spacing: -.042em; margin: 0; color: #103431; }
+    .lead { font-size: 1.075rem; max-width: 43ch; }
+    .terms { color: #415c60; margin: 1rem 0 .75rem; font-size: .94rem; }
+    .report { padding: clamp(1rem, 3vw, 1.6rem); background: #123837; color: #f6fafa; border-radius: 1rem; }
+    .report h2 { font-size: 1.12rem; margin: 0; }
+    .report p { font-size: .93rem; margin: .45rem 0 0; color: #deece9; }
+    .finding { border-top: 1px solid #426461; padding: .95rem 0; }
+    .report > p { margin: .35rem 0 1rem; }
+    .finding span { font-size: .82rem; font-weight: 700; padding: .16rem .5rem; border-radius: .32rem; color: #4c3000; background: #ffdc99; }
+    .finding .unknown { color: #14304b; background: #cde6fd; }
+    .report summary { color: #8ef0cb; }
+    summary { cursor: pointer; font-weight: 600; }
+    #converter h2 { font-size: 1.35rem; margin: 0; }
+    #converter > p:first-of-type { margin-top: .4rem; }
     p { line-height: 1.55; }
     form { background: #fff; border: 1px solid #c9d7d9; border-radius: .8rem; padding: clamp(1rem, 4vw, 1.75rem); }
     label { display: block; font-weight: 650; margin: 0 0 .35rem; }
@@ -26,7 +47,7 @@
     textarea { display: block; min-height: 8rem; resize: vertical; font: .9rem ui-monospace, monospace; }
     code { overflow-wrap: anywhere; }
     .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; margin: .85rem 0; }
-    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+    .actions { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; margin-top: 1rem; }
     button { color: #114743; background: #fff; border: 1px solid #4d817c; border-radius: .35rem; padding: .55rem .85rem; cursor: pointer; }
     button[type="submit"] { color: #fff; background: #114743; }
     button:disabled { color: #5c686c; border-color: #c9d7d9; cursor: default; }
@@ -36,19 +57,51 @@
     a { color: #114743; }
     .next-step { margin-top: 1.25rem; padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c9d7d9; border-radius: .8rem; background: #fff; }
     .next-step h2 { font-size: 1.25rem; margin: 0; }
-    .order-link { display: inline-block; padding: .55rem .85rem; border-radius: .35rem; background: #114743; color: #fff; font-weight: 650; }
+    .order-link { display: inline-block; padding: .55rem .85rem; border-radius: .35rem; background: #114743; color: #fff; font-weight: 650; text-decoration: none; }
+    .order-link:hover { background: #08332f; text-decoration: underline; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Mailbox Folder Count Converter</h1>
-    <p>Turn redacted mailbox counts from CSV into a JSON evidence batch. Files and pasted data stay in this browser.</p>
-    <div class="actions">
-      <a class="order-link" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=demo&amp;utm_campaign=mailbox-checker">Buy Mailbox Evidence Checker for $39</a>
-      <a href="#order">Checker details and requirements</a>
-      <a href="#sign-off-kit">See the $69 sign-off kit</a>
+    <nav aria-label="On this page">
+      <span class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="22" height="16" rx="3"/><path d="m3 7 10 7 10-7"/></svg>Mail migration</span>
+      <a href="#converter">Free CSV converter</a>
+    </nav>
+    <div class="intro">
+      <div>
+        <h1>Mailbox Evidence Checker</h1>
+        <p class="lead">Compare folder counts and alias destinations after a mailbox migration. See what matches, which items need attention and where the reports leave gaps.</p>
+        <p class="terms">One-time purchase for one organization’s internal use. Runs offline with Python 3.11 or later.</p>
+        <a class="order-link" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=demo&amp;utm_campaign=mailbox-checker">Buy the checker for $39</a>
+        <div class="actions">
+          <a href="#order">Details and requirements</a>
+          <a href="#sign-off-kit">See the $69 sign-off kit</a>
+        </div>
+      </div>
+      <section id="example-report" class="report" aria-labelledby="example-title">
+        <h2 id="example-title">Fictional checker results</h2>
+        <p>Two folders at the same reporting cutoff</p>
+        <div class="finding">
+          <div><strong>M01 / F02</strong><span>Review skips</span></div>
+          <p>100 source items minus 2 approved exclusions leaves 98. The destination also has 98, but the report lists one skipped item. Check it against the exclusions.</p>
+        </div>
+        <div class="finding">
+          <div><strong>M02 / F03, Archive</strong><span class="unknown">Unverified</span></div>
+          <p>42 items expected. The destination count is missing and coverage is unconfirmed. A blank count leaves the result open.</p>
+        </div>
+        <details>
+          <summary>What would a clean recheck look like?</summary>
+          <p>In a new pair of reports with the same cutoff and confirmed coverage, F02 has 98 items and the archive has 42. Both have zero skips. The checker marks both folders as matched. Check message contents and live delivery separately.</p>
+        </details>
+      </section>
     </div>
-    <form id="converter" style="margin-top: 1rem">
+    <form id="converter" aria-labelledby="converter-title">
+      <h2 id="converter-title">Free Mailbox Folder Count Converter</h2>
+      <p>Prepare a JSON batch from redacted CSV folder counts in this browser. Files and pasted data stay here. Run the offline checker separately to get findings.</p>
+      <div class="actions" style="margin: 0 0 1rem">
+        <button id="example" type="button">Use a fictional example</button>
+        <a href="#example-report">View its checker results</a>
+      </div>
       <label for="file-encoding">CSV file encoding</label>
       <select id="file-encoding">
         <option value="utf-8">UTF-8</option>
@@ -70,12 +123,15 @@
       <p id="cutoff-help">Use ISO timestamps with seconds and time zones. Extra trailing zeros after six fractional digits are allowed. Leave the cutoff blank if it is unknown or cannot be written exactly to microseconds. The source and target cutoffs must identify the same instant, even if they use different time zone offsets. Missing or mismatched cutoffs leave the evidence unverified.</p>
       <div class="actions">
         <button type="submit">Convert to JSON</button>
-        <button id="example" type="button">Use a fictional example</button>
         <button id="download" type="button" disabled>Download JSON</button>
         <a id="buy-checker" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker" hidden>Compare counts with the $39 checker</a>
       </div>
       <p id="status" role="status"></p>
-      <label for="json">JSON output</label>
+      <details>
+        <summary>How do I check the downloaded JSON?</summary>
+        <p>With Python 3.11 or later, put the downloaded file alongside <code>mailbox_review.py</code> from the checker ZIP. From that folder, run <code>python mailbox_review.py --input mailbox-folder-counts.json</code>. If your browser renamed the file, use its actual name.</p>
+      </details>
+      <label for="json" style="margin-top: 1rem">JSON output</label>
       <textarea id="json" readonly spellcheck="false"></textarea>
     </form>
     <section id="order" class="next-step" aria-labelledby="review-heading">
@@ -104,7 +160,7 @@ Required delivery method for a ZIP containing Python, if any:
 Where did you find this offer? (optional):</textarea>
       <p>For email orders, we confirm the license, total, payment instructions and private ZIP delivery method in writing. After payment clears, we send the ZIP through the agreed method. Keep payment details and mailbox files out of your request. For client migrations, <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#use-the-checker-on-client-migrations">request MSP licensing terms</a>.</p>
     </section>
-    <p><a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md">Read the fictional review</a> or <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/MAILBOX-REVIEW.md">see the $250 written migration review</a>.</p>
+    <p><a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md">Read a separate fictional review with an alias check</a> or <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/MAILBOX-REVIEW.md">see the $250 written migration review</a>.</p>
     <section id="sign-off-kit" class="next-step" aria-labelledby="sign-off-heading">
       <div id="mailbox-migration-sign-off-kit"></div>
       <h2 id="sign-off-heading">Mailbox Migration Sign-Off Kit &middot; $69 USD</h2>

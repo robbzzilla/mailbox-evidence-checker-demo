@@ -5,7 +5,7 @@ This sample shows how to compare redacted folder counts and alias destinations a
 [Watch the walkthrough](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/tag/demo-v1) | [Read the sample report](sample-review.md) | [Download the fictional sample (ZIP)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Evidence-Checker-Fictional-Sample.zip) | [See fictional checker results (PNG)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox.Evidence.Checker.Preview.png)
 
 
-[Open the free folder-count CSV converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/) to prepare a JSON evidence batch in your browser.
+[Open the free folder-count CSV converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter) to prepare a JSON evidence batch in your browser.
 
 [Buy the $39 offline checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=readme&utm_campaign=mailbox-checker) · [See what the checker includes](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
 
@@ -80,7 +80,7 @@ M01,F02,true,100,2,98,1
 M01,F03,false,100,2,,
 ```
 
-Save the script and CSV in the same folder. Run it with the actual cutoff and timezone offset for each report. Choose a new output filename.
+Save the script and CSV in the same folder. Use the actual cutoff and time zone offset for each report. Extra zeros after six fractional digits are fine. If the exact time is unknown or more precise than microseconds, use `unknown` for that cutoff (for example, `--target-cutoff unknown`). This writes JSON `null` and leaves the batch unverified. Never round a cutoff to make two reports match. Choose a new output filename.
 
 ```text
 python prepare_folder_counts.py counts.csv --source-cutoff 2026-11-11T18:00:00Z --target-cutoff 2026-11-11T12:00:00-06:00 --output counts.json

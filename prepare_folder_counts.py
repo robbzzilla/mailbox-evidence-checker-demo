@@ -5,6 +5,7 @@ import csv
 from datetime import datetime
 import json
 from pathlib import Path
+import re
 
 
 COLUMNS = (
@@ -48,6 +49,27 @@ def read_checks(path):
     return checks
 
 
+def cutoff(value):
+    """Keep the checker's precision without rounding an instant.
+
+    >>> cutoff("unknown") is None
+    True
+    >>> cutoff("2026-11-11T18:00:00.1234560Z")
+    '2026-11-11T18:00:00.1234560Z'
+    >>> cutoff("2026-11-11T18:00:00.1234567Z")
+    Traceback (most recent call last):
+    ...
+    ValueError: Use a cutoff exact to microseconds or 'unknown'.
+    """
+    if value == "unknown":
+        return None
+    if datetime.fromisoformat(value).utcoffset() is None:
+        raise ValueError("Cutoffs need a time and timezone offset.")
+    if re.search(r"[.,][0-9]{6}[0-9]*[1-9]", value):
+        raise ValueError("Use a cutoff exact to microseconds or 'unknown'.")
+    return value
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv_path", type=Path)
@@ -56,12 +78,9 @@ def main():
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     try:
-        for value in (args.source_cutoff, args.target_cutoff):
-            if datetime.fromisoformat(value).utcoffset() is None:
-                raise ValueError("Cutoffs need a time and timezone offset.")
         batch = {
-            "source_cutoff": args.source_cutoff,
-            "target_cutoff": args.target_cutoff,
+            "source_cutoff": cutoff(args.source_cutoff),
+            "target_cutoff": cutoff(args.target_cutoff),
             "checks": read_checks(args.csv_path),
         }
         payload = json.dumps(batch, indent=2) + "\n"
