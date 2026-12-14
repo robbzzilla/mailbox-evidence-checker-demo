@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compare mailbox migration folder counts with the $39 offline checker, or try the free browser CSV-to-JSON converter using fictional data.">
+  <meta name="description" content="Pair redacted Exchange Online folder reports and prepare CSV or JSON for free in your browser. Compare migration evidence with the $39 offline checker.">
   <link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mailbox Evidence Checker | Folder Count Converter">
@@ -53,7 +53,14 @@
     button:disabled { color: #5c686c; border-color: #c9d7d9; cursor: default; }
     :focus-visible { outline: 3px solid #2766c3; outline-offset: 2px; }
     #status { min-height: 1.55em; margin: .6rem 0; }
-    #status[data-error] { color: #9e2828; }
+    #status[data-error], #ex-status[data-error] { color: #9e2828; }
+    #exchange { max-width: 46rem; margin: 0 auto 1rem; padding: 1rem clamp(1rem, 4vw, 1.75rem); border: 1px solid #a6ccc4; border-radius: .8rem; background: #f9fffd; }
+    #exchange summary { color: #114743; font-size: 1.06rem; }
+    #exchange .dates > div { min-width: 0; }
+    #exchange p { overflow-wrap: anywhere; }
+    #ex-status:not(:empty) { padding: .65rem 1rem; background: #e5f1ee; border-left: 3px solid currentColor; }
+    #ex-status[data-error] { background: #fff2ed; }
+    #ex-pair { background: #114743; color: #fff; }
     a { color: #114743; }
     .next-step { margin-top: 1.25rem; padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c9d7d9; border-radius: .8rem; background: #fff; }
     .next-step h2 { font-size: 1.25rem; margin: 0; }
@@ -65,6 +72,7 @@
   <main>
     <nav aria-label="On this page">
       <span class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="22" height="16" rx="3"/><path d="m3 7 10 7 10-7"/></svg>Mail migration</span>
+      <a href="#exchange">Pair Exchange reports</a>
       <a href="#converter">Free CSV converter</a>
     </nav>
     <div class="intro">
@@ -95,6 +103,34 @@
         </details>
       </section>
     </div>
+    <details id="exchange">
+      <summary>Pair two Exchange Online folder reports</summary>
+      <p>Turn two redacted CSV extracts into a draft worksheet for the free converter. Use one mailbox and one store (primary or archive) at a time. The pairing runs in this browser.</p>
+      <p>Keep just <code>FolderPath,ItemsInFolder</code>. Replace every path with an opaque code such as <code>F01</code>. Reuse a code only when you have confirmed the mapping. Keep names, addresses and original paths out.</p>
+      <p>Use each folder’s own count. Adding a parent’s <code>ItemsInFolderAndSubfolders</code> to its child rows counts those children twice. <a href="https://learn.microsoft.com/en-us/powershell/module/exchangepowershell/get-exomailboxfolderstatistics?view=exchange-ps">Microsoft documents hidden items</a> in these counts. Check that both reports cover the same items.</p>
+      <label for="ex-id">Mailbox code</label>
+      <input id="ex-id" type="text" placeholder="M01" autocomplete="off" spellcheck="false">
+      <div class="dates">
+        <div><label for="ex-source">Source CSV</label><textarea id="ex-source" spellcheck="false" autocomplete="off" placeholder="FolderPath,ItemsInFolder&#10;F01,100"></textarea></div>
+        <div><label for="ex-target">Destination CSV</label><textarea id="ex-target" spellcheck="false" autocomplete="off" placeholder="FolderPath,ItemsInFolder&#10;F01,98"></textarea></div>
+      </div>
+      <div class="actions">
+        <button type="button" id="ex-pair">Pair folder codes</button>
+        <button type="button" id="ex-demo">Load fictional reports</button>
+      </div>
+      <p role="status" id="ex-status"></p>
+      <div hidden id="ex-output">
+        <label for="ex-draft">Draft CSV in source order</label>
+        <textarea id="ex-draft" readonly spellcheck="false"></textarea>
+        <p>Only source rows enter the draft. Review destination-only codes separately. A missing destination stays blank. Pairing a code does not confirm the counts match.</p>
+        <p>Fill in <code>approved_exclusions</code> for each row, using 0 only if there are none. Enter <code>skipped_items</code> when known. Change <code>coverage_confirmed</code> to <code>true</code> only after verifying coverage. Then open the completed CSV below and enter both reporting cutoffs.</p>
+        <div class="actions">
+          <button type="button" id="ex-save">Download draft CSV</button>
+          <a href="#converter">Open the free converter</a>
+        </div>
+        <p>For findings on the completed batch, <a href="#order">see the $39 offline checker</a>.</p>
+      </div>
+    </details>
     <form id="converter" aria-labelledby="converter-title">
       <h2 id="converter-title">Free Mailbox Folder Count Converter</h2>
       <p>Prepare a JSON batch from redacted CSV folder counts in this browser. Files and pasted data stay here. Run the offline checker separately to get findings.</p>
@@ -267,6 +303,93 @@ Where did you find this offer? (optional):</textarea>
       });
       return { source_cutoff: cutoff(sourceCutoff, "Source cutoff"), target_cutoff: cutoff(targetCutoff, "Target cutoff"), checks };
     }
+
+    function pairExchange(mailbox, sourceCsv, targetCsv) {
+      const code = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
+      if (!code.test(mailbox)) throw new Error("Use a mailbox code like M01. Start with a letter and use up to 64 letters, digits, dashes or underscores.");
+      function report(csv, label) {
+        if (csv.length > 500000) throw new Error(label + ": limit the CSV to 500,000 characters.");
+        const [header, ...rows] = parseCsv(csv);
+        if (header?.length !== 2 || header[0] !== "FolderPath" || header[1] !== "ItemsInFolder") {
+          throw new Error(label + ": use only FolderPath,ItemsInFolder in this order.");
+        }
+        if (!rows.length || rows.length > 5000) throw new Error(label + ": provide 1 to 5,000 folder rows.");
+        const counts = new Map();
+        rows.forEach((row, i) => {
+          const where = label + " row " + (i + 2) + ": ";
+          const [folder, value] = row;
+          if (row.length !== 2 || !code.test(folder)) throw new Error(where + "use a redacted code like F01 and one item count.");
+          if (counts.has(folder)) throw new Error(where + "duplicate folder code. Use a unique code per folder.");
+          if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value))) throw new Error(where + "use a nonnegative whole item count. Omit missing destination rows.");
+          counts.set(folder, Number(value));
+        });
+        return counts;
+      }
+      const left = report(sourceCsv, "Source");
+      const right = report(targetCsv, "Destination");
+      const missing = [];
+      const draft = [columns.join(",")];
+      for (const [folder, total] of left) {
+        if (!right.has(folder)) missing.push(folder);
+        draft.push([mailbox, folder, false, total, "", right.get(folder) ?? "", ""].join(","));
+        right.delete(folder);
+      }
+      const extra = [...right.keys()];
+      const describe = list => list.length + (list.length ? " (" + list.join(", ") + ")" : "");
+      return {
+        csv: draft.join("\r\n") + "\r\n",
+        summary: "Paired codes: " + (left.size - missing.length) + ". Source only: " + describe(missing) + ". Destination only: " + describe(extra) + ". Codes are case-sensitive."
+      };
+    }
+
+    const exchange = document.querySelector("#exchange");
+    const exId = document.querySelector("#ex-id");
+    const exSource = document.querySelector("#ex-source");
+    const exTarget = document.querySelector("#ex-target");
+    const exDraft = document.querySelector("#ex-draft");
+    const exStatus = document.querySelector("#ex-status");
+    const exOutput = document.querySelector("#ex-output");
+    function resetDraft() {
+      exOutput.hidden = true;
+      exDraft.value = "";
+      exStatus.textContent = "";
+      delete exStatus.dataset.error;
+    }
+    function pairReports() {
+      resetDraft();
+      try {
+        const result = pairExchange(exId.value, exSource.value, exTarget.value);
+        exDraft.value = result.csv;
+        exStatus.textContent = result.summary;
+        exOutput.hidden = false;
+      } catch (error) {
+        exStatus.dataset.error = "";
+        exStatus.textContent = error.message;
+      }
+    }
+    function openExchange() {
+      if (location.hash === "#exchange") exchange.open = true;
+    }
+    openExchange();
+    window.addEventListener("hashchange", openExchange);
+    exchange.addEventListener("input", resetDraft);
+    document.querySelector("#ex-pair").addEventListener("click", pairReports);
+    document.querySelector("#ex-demo").addEventListener("click", () => {
+      exId.value = "M01";
+      exSource.value = "FolderPath,ItemsInFolder\nF01,100\nF02,0\nF03,42";
+      exTarget.value = "FolderPath,ItemsInFolder\nF02,0\nF01,98\nF04,5";
+      pairReports();
+    });
+    document.querySelector("#ex-save").addEventListener("click", () => {
+      if (exOutput.hidden || !exDraft.value) return;
+      const csv = exDraft.value.replace(/\r?\n/g, "\r\n");
+      const url = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "exchange-folder-draft.csv";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
 
     function clearOutput() {
       output.value = "";
