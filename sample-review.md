@@ -11,6 +11,8 @@ Fictional example from Order Reliability Sprint. One mailbox reviewed at the Nov
 | F02 | Review skips | The expected count and destination count are both 98. The migration report records one skip. |
 | F03 | Unverified | The source implies 98 items. The destination count is missing. |
 
+[Buy Mailbox Migration Evidence Checker for $39 on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=sample&utm_campaign=mailbox-evidence-checker). Run it offline with Python 3.11 or later and [normalized JSON](sample-input.json). One purchase covers internal use by one organization.
+
 ## Evidence needed for the recheck
 
 1. Confirm the approved destination for A01 and provide the updated alias export after any correction.
