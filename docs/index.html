@@ -66,6 +66,7 @@
     #ex-pair { background: #114743; color: #fff; }
     a { color: #114743; }
     .next-step { margin-top: 1.25rem; padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c9d7d9; border-radius: .8rem; background: #fff; }
+    #client-work { overflow-wrap: anywhere; }
     .next-step h2 { font-size: 1.25rem; margin: 0; }
     .order-link { display: inline-block; padding: .55rem .85rem; border-radius: .35rem; background: #114743; color: #fff; font-weight: 650; text-decoration: none; }
     .order-link:hover { background: #08332f; text-decoration: underline; }
@@ -84,7 +85,10 @@
         <h1>Mailbox Evidence Checker</h1>
         <p class="lead">Compare folder counts and alias destinations after a mailbox migration. See what matches, which items need attention and where the reports leave gaps.</p>
         <p class="terms">One-time purchase for one organization’s internal use. Runs offline with Python 3.11 or later.</p>
-        <a class="order-link" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=demo&amp;utm_campaign=mailbox-checker">Buy the checker for $39</a>
+        <div class="actions">
+          <a class="order-link" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=demo&amp;utm_campaign=mailbox-checker">Buy the checker for $39</a>
+          <a href="#client-work">Migrating mail for clients?</a>
+        </div>
         <div class="actions">
           <a href="#order">Details and requirements</a>
           <a href="#sign-off-kit">See the $69 sign-off kit</a>
@@ -214,9 +218,18 @@ Invoice recipient or purchasing process (optional):
 Delivery email (if different from this address):
 Required delivery method for a ZIP containing Python, if any:
 Where did you find this offer? (optional):</textarea>
-      <p>For email orders, we confirm the license, total, payment instructions and private ZIP delivery method in writing. After payment clears, we send the ZIP through the agreed method. Keep payment details and mailbox files out of your request. For client migrations, <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#use-the-checker-on-client-migrations">request MSP licensing terms</a>.</p>
+      <p>For email orders, we confirm the license, total, payment instructions and private ZIP delivery method in writing. After payment clears, we send the ZIP through the agreed method. Keep payment details and mailbox files out of your request. <a href="#client-work">See client-use options</a>.</p>
     </section>
-    <p><a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md">Read a separate fictional review with an alias check</a> or <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/MAILBOX-REVIEW.md">see the $250 written migration review</a>.</p>
+    <section id="client-work" class="next-step" aria-labelledby="client-heading">
+      <h2 id="client-heading">Mailbox migrations for clients</h2>
+      <p><strong>Run the checker on client projects.</strong> The $39 license covers your own organization’s mailboxes. For client work, tell us how many migrations you expect, who will run the checks and whether any client needs a copy. We’ll confirm usage rights and pricing in writing before you order.</p>
+      <div class="actions">
+        <a class="order-link" href="mailto:orderreliabilitysprint@gmail.com?subject=Mailbox%20checker%20MSP%20licensing&amp;body=Hi%20Robert%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20request%20terms%20for%20using%20the%20Mailbox%20Evidence%20Checker%20on%20client%20migrations.%0D%0A%0D%0AMSP%20or%20company%20name%3A%0D%0AExpected%20number%20of%20client%20migrations%3A%0D%0AWhich%20teams%20need%20to%20run%20the%20checker%3A%0D%0AWill%20any%20client%20need%20a%20copy%3F%0D%0ADecision-maker%20or%20purchasing%20role%3A%0D%0A%0D%0AI%E2%80%99ll%20keep%20client%20names%2C%20mailbox%20addresses%2C%20and%20exports%20out%20of%20this%20inquiry.">Request client-use terms</a>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=orderreliabilitysprint%40gmail.com&amp;su=Mailbox%20checker%20MSP%20licensing&amp;body=Hi%20Robert%2C%0D%0A%0D%0AI%E2%80%99d%20like%20to%20request%20terms%20for%20using%20the%20Mailbox%20Evidence%20Checker%20on%20client%20migrations.%0D%0A%0D%0AMSP%20or%20company%20name%3A%0D%0AExpected%20number%20of%20client%20migrations%3A%0D%0AWhich%20teams%20need%20to%20run%20the%20checker%3A%0D%0AWill%20any%20client%20need%20a%20copy%3F%0D%0ADecision-maker%20or%20purchasing%20role%3A%0D%0A%0D%0AI%E2%80%99ll%20keep%20client%20names%2C%20mailbox%20addresses%2C%20and%20exports%20out%20of%20this%20inquiry.">Open the request in Gmail</a>
+      </div>
+      <p>Or email <strong>orderreliabilitysprint@gmail.com</strong> with the subject <strong>Mailbox checker MSP licensing</strong>. Leave out client names, mailbox addresses and exports.</p>
+      <p><strong>Need a report for one batch?</strong> The <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/MAILBOX-REVIEW.md">$250 written review</a> covers up to five mailboxes moving from Google Workspace to Microsoft 365. It includes one recheck. <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md">See a fictional report</a>.</p>
+    </section>
     <section id="sign-off-kit" class="next-step" aria-labelledby="sign-off-heading">
       <div id="mailbox-migration-sign-off-kit"></div>
       <h2 id="sign-off-heading">Mailbox Migration Sign-Off Kit &middot; $69 USD</h2>
