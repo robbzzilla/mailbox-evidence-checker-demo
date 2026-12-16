@@ -34,6 +34,20 @@
     .report > p { margin: .35rem 0 1rem; }
     .finding span { font-size: .82rem; font-weight: 700; padding: .16rem .5rem; border-radius: .32rem; color: #4c3000; background: #ffdc99; }
     .finding .unknown { color: #14304b; background: #cde6fd; }
+    .finding .matched { color: #083d31; background: #99efd1; }
+    .scenarios { margin: .9rem 0 0; padding: 0; border: 0; min-width: 0; }
+    .scenarios legend { padding: 0; font-size: .91rem; color: #deece9; }
+    .scenarios input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .scenarios label { display: inline-block; padding: .62rem .6rem; margin: .55rem .12rem 0 0; border-radius: .45rem; border: 1px solid #70a29b; font-size: .9rem; cursor: pointer; }
+    .scenarios input:checked + label { color: #0b3732; background: #9ef2d6; border-color: #9ef2d6; }
+    .scenarios input:focus-visible + label { outline: 3px solid white; outline-offset: 3px; }
+    .scenarios input:not(:checked) + label:hover { background: #21524f; }
+    .scenarios .scenario { display: none; }
+    #first:checked ~ #stages #initial, #fixed:checked ~ #stages #corrected, #stale:checked ~ #stages #outdated { display: block; }
+    .scenario > p { margin: .8rem 0; font-size: .88rem; color: #bce3db; }
+    .report details { border-top: 1px solid #426461; padding-top: .8rem; }
+    .report :focus-visible { outline-color: #fff; }
+    @media (forced-colors: active) { .scenarios input:checked + label { outline: 2px solid Highlight; text-decoration: underline; } }
     .report summary { color: #8ef0cb; }
     summary { cursor: pointer; font-weight: 600; }
     #converter h2 { font-size: 1.35rem; margin: 0; }
@@ -96,26 +110,62 @@
       </div>
       <section id="example-report" class="report" aria-labelledby="example-title">
         <h2 id="example-title">Fictional checker results</h2>
-        <p>Selected rows from both fictional examples</p>
-        <div class="finding">
-          <div><strong>M01 / F02</strong><span>Review skips</span></div>
-          <p>100 source items minus 2 approved exclusions leaves 98. The destination also has 98, but the report lists one skipped item. Check it against the exclusions.</p>
-        </div>
-        <div class="finding">
-          <div><strong>M02 / F03, Archive</strong><span class="unknown">Unverified</span></div>
-          <p>42 items expected. The destination count is missing and coverage is unconfirmed. A blank count leaves the result open.</p>
-        </div>
-        <div class="finding">
-          <div><strong>M01 / A01</strong><span>Exception</span></div>
-          <p>Alias A01 should point to M01. The destination report shows M02. Confirm the mapping before sign-off.</p>
-        </div>
+        <fieldset class="scenarios">
+          <legend>Compare three reports for the same migration</legend>
+          <input id="first" type="radio" name="stage" checked><label for="first">First check</label>
+          <input id="fixed" type="radio" name="stage"><label for="fixed">Recheck</label>
+          <input id="stale" type="radio" name="stage"><label for="stale">Stale report</label>
+          <div id="stages" aria-live="polite" aria-atomic="true">
+            <div id="initial" class="scenario">
+              <p>Both reports cover 18:00 UTC. Three findings need attention.</p>
+              <div class="finding">
+                <div><strong>M01 / F02</strong><span>Review skips</span></div>
+                <p>100 items minus 2 approved exclusions leaves 98. All 98 appear, but the report lists one skip. Check it against the exclusions.</p>
+              </div>
+              <div class="finding">
+                <div><strong>M02 / F03, Archive</strong><span class="unknown">Unverified</span></div>
+                <p>42 expected. The destination count is blank and coverage is unclear. Request the full archive report.</p>
+              </div>
+              <div class="finding">
+                <div><strong>M01 / A01</strong><span>Exception</span></div>
+                <p>A01 points to M02. The approved destination is M01. Ask the administrator to check the mapping.</p>
+              </div>
+            </div>
+            <div id="corrected" class="scenario">
+              <p>Both reports cover 19:00 UTC with confirmed coverage.</p>
+              <div class="finding">
+                <div><strong>M01 / F02</strong><span class="matched">Matched</span></div>
+                <p>98 expected and 98 found. The new report confirms zero skipped items.</p>
+              </div>
+              <div class="finding">
+                <div><strong>M02 / F03, Archive</strong><span class="matched">Matched</span></div>
+                <p>The complete archive report shows all 42 expected items and zero skips.</p>
+              </div>
+              <div class="finding">
+                <div><strong>M01 / A01</strong><span class="matched">Matched</span></div>
+                <p>A01 now points to M01. The administrator still needs to verify message contents and live delivery.</p>
+              </div>
+            </div>
+            <div id="outdated" class="scenario">
+              <p>Source at 19:00 UTC, destination at 18:45 UTC. Only the destination cutoff changed from the recheck.</p>
+              <div class="finding">
+                <div><strong>M01 / F02</strong><span class="unknown">Unverified</span></div>
+                <p>Both counts show 98 after exclusions, but the reports cover different times.</p>
+              </div>
+              <div class="finding">
+                <div><strong>M02 / F03, Archive</strong><span class="unknown">Unverified</span></div>
+                <p>The archive shows 42 items. The last 15 minutes remain unaccounted for.</p>
+              </div>
+              <div class="finding">
+                <div><strong>M01 / A01</strong><span class="unknown">Unverified</span></div>
+                <p>A01 points to M01 in the older report. Request a destination export for the same cutoff.</p>
+              </div>
+            </div>
+          </div>
+        </fieldset>
         <details>
           <summary>Missing alias or missing evidence?</summary>
-          <p>The complete report confirms that A02 is absent. The checker flags an exception. For A03, coverage is unconfirmed and the destination is blank. That row stays unverified.</p>
-        </details>
-        <details>
-          <summary>What would a clean recheck look like?</summary>
-          <p>In a new pair of reports with the same cutoff and confirmed coverage, F02 has 98 items and the archive has 42. Both have zero skips. Once A01 points to M01, the checker marks these three rows as matched. Check message contents and live delivery separately.</p>
+          <p>A complete export confirms A02 is absent, so the checker flags an exception. A03 is blank in a partial export. Its destination stays unverified.</p>
         </details>
       </section>
     </div>
