@@ -5,7 +5,7 @@ This sample shows how to compare redacted folder counts and alias destinations a
 [Watch the walkthrough](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/tag/demo-v1) | [Read the sample report](sample-review.md) | [Download the fictional sample (ZIP)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Evidence-Checker-Fictional-Sample.zip) | [See fictional checker results (PNG)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox.Evidence.Checker.Preview.png)
 
 
-[Open the free folder-count CSV converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter) to prepare a JSON evidence batch in your browser.
+[Convert redacted folder counts](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter) or [prepare alias destinations](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#aliases) in your browser for free. Use separate CSV files. The converter creates JSON and tells you when incomplete evidence would leave rows unverified.
 
 [Buy the $39 offline checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=readme&utm_campaign=mailbox-checker) · [See what the checker includes](#request-the-offline-checker-for-your-team) · [Request a $250 written review](#fixed-price-mailbox-migration-review)
 
@@ -86,7 +86,7 @@ Save the script and CSV in the same folder. Use the actual cutoff and time zone 
 python prepare_folder_counts.py counts.csv --source-cutoff 2026-11-11T18:00:00Z --target-cutoff 2026-11-11T12:00:00-06:00 --output counts.json
 ```
 
-The script prepares folder rows locally. Leave an unknown target count or skip count blank. Enter coverage as `true` only when the administrator has verified it. Prepare alias checks separately using the [JSON sample](sample-input.json). To compare the folder batch with the paid checker, run `python mailbox_review.py --input counts.json` from the folder containing both files.
+The script prepares folder rows locally. Leave an unknown target count or skip count blank. Enter coverage as `true` only when the administrator has verified it. For aliases, use the [browser converter](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#aliases) or the [JSON sample](sample-input.json). Leave unknown destinations blank. Use `MISSING_ALIAS` only for an absence confirmed in a complete export. To compare the folder batch with the paid checker, run `python mailbox_review.py --input counts.json` from the folder containing both files.
 
 ### Verify the delivered file
 

@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Pair redacted Exchange Online folder reports and prepare CSV or JSON for free in your browser. Compare migration evidence with the $39 offline checker.">
+  <meta name="description" content="Prepare folder counts or alias destinations as JSON in your browser using redacted CSV files. Compare migration evidence with the $39 offline checker.">
   <link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Mailbox Evidence Checker | Folder Count Converter">
-  <meta property="og:description" content="Try the free browser converter for mailbox counts, or order the $39 offline checker to compare source and target evidence.">
+  <meta property="og:title" content="Mailbox Evidence Checker | Folder and Alias CSV Converter">
+  <meta property="og:description" content="Try the free browser converter for folder counts or aliases, or order the $39 offline checker to compare source and target evidence.">
   <meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Mailbox Evidence Checker | Folder Count Converter</title>
+  <title>Mailbox Evidence Checker | Folder and Alias CSV Converter</title>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172631; background: #eef4f4; }
     * { box-sizing: border-box; }
@@ -53,6 +53,9 @@
     button:disabled { color: #5c686c; border-color: #c9d7d9; cursor: default; }
     :focus-visible { outline: 3px solid #2766c3; outline-offset: 2px; }
     #status { min-height: 1.55em; margin: .6rem 0; }
+    #status[data-gap] { padding: .7rem .9rem; background: #fff6e0; border-left: 3px solid #bb7719; color: #613e00; }
+    #aliases { margin: .9rem 0; }
+    #aliases summary { color: #114743; }
     #status[data-error], #ex-status[data-error] { color: #9e2828; }
     #exchange { max-width: 46rem; margin: 0 auto 1rem; padding: 1rem clamp(1rem, 4vw, 1.75rem); border: 1px solid #a6ccc4; border-radius: .8rem; background: #f9fffd; }
     #exchange summary { color: #114743; font-size: 1.06rem; }
@@ -74,6 +77,7 @@
       <span class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="22" height="16" rx="3"/><path d="m3 7 10 7 10-7"/></svg>Mail migration</span>
       <a href="#exchange">Pair Exchange reports</a>
       <a href="#converter">Free CSV converter</a>
+      <a href="#aliases">Alias CSV format</a>
     </nav>
     <div class="intro">
       <div>
@@ -88,7 +92,7 @@
       </div>
       <section id="example-report" class="report" aria-labelledby="example-title">
         <h2 id="example-title">Fictional checker results</h2>
-        <p>Two folders at the same reporting cutoff</p>
+        <p>Selected rows from both fictional examples</p>
         <div class="finding">
           <div><strong>M01 / F02</strong><span>Review skips</span></div>
           <p>100 source items minus 2 approved exclusions leaves 98. The destination also has 98, but the report lists one skipped item. Check it against the exclusions.</p>
@@ -97,9 +101,17 @@
           <div><strong>M02 / F03, Archive</strong><span class="unknown">Unverified</span></div>
           <p>42 items expected. The destination count is missing and coverage is unconfirmed. A blank count leaves the result open.</p>
         </div>
+        <div class="finding">
+          <div><strong>M01 / A01</strong><span>Exception</span></div>
+          <p>Alias A01 should point to M01. The destination report shows M02. Confirm the mapping before sign-off.</p>
+        </div>
+        <details>
+          <summary>Missing alias or missing evidence?</summary>
+          <p>The complete report confirms that A02 is absent. The checker flags an exception. For A03, coverage is unconfirmed and the destination is blank. That row stays unverified.</p>
+        </details>
         <details>
           <summary>What would a clean recheck look like?</summary>
-          <p>In a new pair of reports with the same cutoff and confirmed coverage, F02 has 98 items and the archive has 42. Both have zero skips. The checker marks both folders as matched. Check message contents and live delivery separately.</p>
+          <p>In a new pair of reports with the same cutoff and confirmed coverage, F02 has 98 items and the archive has 42. Both have zero skips. Once A01 points to M01, the checker marks these three rows as matched. Check message contents and live delivery separately.</p>
         </details>
       </section>
     </div>
@@ -132,12 +144,20 @@
       </div>
     </details>
     <form id="converter" aria-labelledby="converter-title">
-      <h2 id="converter-title">Free Mailbox Folder Count Converter</h2>
-      <p>Prepare a JSON batch from redacted CSV folder counts in this browser. Files and pasted data stay here. Run the offline checker separately to get findings.</p>
+      <h2 id="converter-title">Free mailbox CSV converter</h2>
+      <p>Convert one redacted CSV of folder counts or alias destinations into JSON. Data stays in this browser. The $39 offline checker compares the records and reports findings.</p>
       <div class="actions" style="margin: 0 0 1rem">
-        <button id="example" type="button">Use a fictional example</button>
-        <a href="#example-report">View its checker results</a>
+        <button id="example" type="button">Try fictional folders</button>
+        <button id="alias-example" type="button">Try fictional aliases</button>
+        <a href="#example-report">See sample findings</a>
       </div>
+      <details id="aliases">
+        <summary>Prepare an alias CSV</summary>
+        <p>Use one row per mailbox and alias. Replace addresses and names with stable codes like M01 and A01. Start each code with a letter and use up to 64 letters, digits, dashes or underscores. Match spelling and case across both reports. Keep the code key private.</p>
+        <p><code>mailbox,item,coverage_confirmed,expected_target,observed_target</code></p>
+        <p>For example, <code>M01,A01,true,M01,M02</code> records an alias expected at M01 and observed at M02.</p>
+        <p>Leave the last field blank if the destination is unknown. Use <code>MISSING_ALIAS</code> there only when a complete report confirms the alias is absent. Set coverage to <code>true</code> only after checking it. Keep folder rows in a separate CSV.</p>
+      </details>
       <label for="file-encoding">CSV file encoding</label>
       <select id="file-encoding">
         <option value="utf-8">UTF-8</option>
@@ -146,9 +166,9 @@
       <label for="file">Open a local CSV file</label>
       <input id="file" type="file" accept=".csv,text/csv">
       <label for="csv">CSV input</label>
-      <textarea id="csv" spellcheck="false" aria-describedby="header" required></textarea>
+      <textarea id="csv" spellcheck="false" aria-describedby="header aliases" required></textarea>
       <details id="header">
-        <summary>Expected CSV headers</summary>
+        <summary>Folder CSV format</summary>
         <p><code>mailbox,item,coverage_confirmed,source_count,approved_exclusions,target_count,skipped_items</code></p>
         <p>Use redacted mailbox and folder labels. Set coverage to <code>true</code> only after checking the source reports. Leave a target or skip count blank when the evidence is missing.</p>
       </details>
@@ -160,19 +180,19 @@
       <div class="actions">
         <button type="submit">Convert to JSON</button>
         <button id="download" type="button" disabled>Download JSON</button>
-        <a id="buy-checker" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker" hidden>Compare counts with the $39 checker</a>
+        <a id="buy-checker" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker" hidden>Buy the offline checker for $39</a>
       </div>
       <p id="status" role="status"></p>
       <details>
         <summary>How do I check the downloaded JSON?</summary>
-        <p>With Python 3.11 or later, put the downloaded file alongside <code>mailbox_review.py</code> from the checker ZIP. From that folder, run <code>python mailbox_review.py --input mailbox-folder-counts.json</code>. If your browser renamed the file, use its actual name.</p>
+        <p>With Python 3.11 or later, put the downloaded file alongside <code>mailbox_review.py</code> from the checker ZIP. From that folder, run <code>python mailbox_review.py --input <span id="input-name">mailbox-folder-counts.json</span></code>. If your browser renamed the file, use its actual name.</p>
       </details>
       <label for="json" style="margin-top: 1rem">JSON output</label>
       <textarea id="json" readonly spellcheck="false"></textarea>
     </form>
     <section id="order" class="next-step" aria-labelledby="review-heading">
       <h2 id="review-heading">Mailbox Evidence Checker · $39</h2>
-      <p>Use the generated JSON with the offline checker to compare source and target folder counts and flag missing evidence. The license covers internal use by one organization.</p>
+      <p>Use the generated JSON with the offline checker to compare folder counts or alias destinations and flag missing evidence. The license covers internal use by one organization.</p>
       <p>The <a href="#sign-off-kit">Mailbox Migration Sign-Off Kit</a> and the <a href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-sharepoint-migration-sign-off-bundle">Mailbox &amp; SharePoint Migration Sign-Off Bundle</a> already include this checker. Choose the standalone purchase if you only need the checker.</p>
       <p>Moving off Amazon WorkMail? <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md#review-an-amazon-workmail-cutover">See a fictional WorkMail cutover</a> and how the checker distinguishes a stale comparison from a mismatch at the same cutoff.</p>
       <p>The current cutoff-precision release requires Python 3.11 or later. Fourthwall emails a link to download the ZIP after purchase. If your organization needs an invoice or a different delivery method, use the email request below. <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#verify-the-delivered-file">See the expected SHA-256 and how to check your download</a>.</p>
@@ -222,6 +242,8 @@ Where did you find this offer? (optional):</textarea>
   </main>
   <script>
     const columns = ["mailbox", "item", "coverage_confirmed", "source_count", "approved_exclusions", "target_count", "skipped_items"];
+    const aliasColumns = ["mailbox", "item", "coverage_confirmed", "expected_target", "observed_target"];
+    const code = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
     const form = document.querySelector("#converter");
     const file = document.querySelector("#file");
     const fileEncoding = document.querySelector("#file-encoding");
@@ -231,6 +253,7 @@ Where did you find this offer? (optional):</textarea>
     const output = document.querySelector("#json");
     const download = document.querySelector("#download");
     const buyChecker = document.querySelector("#buy-checker");
+    const inputName = document.querySelector("#input-name");
     const status = document.querySelector("#status");
     let pendingRead = null;
 
@@ -278,20 +301,34 @@ Where did you find this offer? (optional):</textarea>
     function convert(input, sourceCutoff, targetCutoff) {
       const rows = parseCsv(input);
       const header = rows.shift();
-      if (header?.length !== columns.length || !columns.every((column, index) => header[index] === column)) {
-        throw new Error("Use the expected CSV headers in the order shown above.");
-      }
-      if (!rows.length) throw new Error("Add at least one folder row.");
+      const matches = names => header?.length === names.length && names.every((name, i) => header[i] === name);
+      const aliases = matches(aliasColumns);
+      if (!aliases && !matches(columns)) throw new Error("Use the folder or alias CSV headers in the order shown.");
+      if (!rows.length) throw new Error("Add at least one data row.");
       const seen = new Set();
       const checks = rows.map((row, index) => {
         const rowNumber = index + 2;
-        if (row.length !== columns.length) throw new Error(`Row ${rowNumber} needs seven CSV fields.`);
-        const [mailbox, item, coverage, sourceCount, exclusions, targetCount, skipped] = row.map(value => value.trim());
+        const size = aliases ? aliasColumns.length : columns.length;
+        if (row.length !== size) throw new Error(`Row ${rowNumber} needs ${size} CSV fields.`);
+        const [mailbox, item, coverage, ...values] = row.map(value => value.trim());
         const key = JSON.stringify([mailbox, item]);
-        if (!mailbox || !item || seen.has(key)) throw new Error(`Row ${rowNumber} needs a unique mailbox and folder pair.`);
+        if (!mailbox || !item || seen.has(key)) throw new Error(`Row ${rowNumber} needs a unique mailbox and item pair.`);
         seen.add(key);
         const confirmed = coverage.toLowerCase();
         if (confirmed !== "true" && confirmed !== "false") throw new Error(`Row ${rowNumber}: coverage_confirmed needs true or false.`);
+        if (aliases) {
+          const [expected, observed] = values;
+          const valid = value => code.test(value) && value !== "MISSING_ALIAS";
+          if (![mailbox, item, expected].every(valid) || (observed && !code.test(observed))) {
+            throw new Error(`Row ${rowNumber} needs redacted codes. Start with a letter and use up to 64 letters, numbers, dashes or underscores. Reserve MISSING_ALIAS for the observed target.`);
+          }
+          if (observed === "MISSING_ALIAS" && confirmed !== "true") {
+            throw new Error(`Row ${rowNumber} cannot confirm absence without coverage. Leave the observed target blank if unknown.`);
+          }
+          return { mailbox, kind: "alias", item, coverage_confirmed: confirmed === "true",
+            expected_target: expected, observed_target: observed || null };
+        }
+        const [sourceCount, exclusions, targetCount, skipped] = values;
         const source_count = count(sourceCount, "source_count", rowNumber);
         const approved_exclusions = count(exclusions, "approved_exclusions", rowNumber);
         if (approved_exclusions > source_count) throw new Error(`Row ${rowNumber}: approved exclusions exceed the source count.`);
@@ -304,8 +341,24 @@ Where did you find this offer? (optional):</textarea>
       return { source_cutoff: cutoff(sourceCutoff, "Source cutoff"), target_cutoff: cutoff(targetCutoff, "Target cutoff"), checks };
     }
 
+    function evidenceGap({ checks, source_cutoff, target_cutoff }) {
+      if (!source_cutoff || !target_cutoff) {
+        return "A reporting cutoff is missing. The checker will mark every row unverified.";
+      }
+      if (cutoffInstant(source_cutoff) !== cutoffInstant(target_cutoff)) {
+        return "The reporting cutoffs are different. The checker will mark every row unverified.";
+      }
+
+      const aliases = checks[0].kind === "alias";
+      const missing = checks.filter(row => !row.coverage_confirmed ||
+        (aliases ? row.observed_target === null : row.target_count === null)).length;
+      if (!missing) return "";
+      const target = aliases ? "observed alias destinations" : "destination counts";
+      const scope = missing === checks.length ? "every row" : `${missing} of ${checks.length} rows`;
+      return `The checker will mark ${scope} unverified. Check coverage and ${target} before buying. Keep coverage false until verified.`;
+    }
+
     function pairExchange(mailbox, sourceCsv, targetCsv) {
-      const code = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
       if (!code.test(mailbox)) throw new Error("Use a mailbox code like M01. Start with a letter and use up to 64 letters, digits, dashes or underscores.");
       function report(csv, label) {
         if (csv.length > 500000) throw new Error(label + ": limit the CSV to 500,000 characters.");
@@ -367,11 +420,12 @@ Where did you find this offer? (optional):</textarea>
         exStatus.textContent = error.message;
       }
     }
-    function openExchange() {
+    function openGuide() {
       if (location.hash === "#exchange") exchange.open = true;
+      if (location.hash === "#aliases") document.querySelector("#aliases").open = true;
     }
-    openExchange();
-    window.addEventListener("hashchange", openExchange);
+    openGuide();
+    window.addEventListener("hashchange", openGuide);
     exchange.addEventListener("input", resetDraft);
     document.querySelector("#ex-pair").addEventListener("click", pairReports);
     document.querySelector("#ex-demo").addEventListener("click", () => {
@@ -397,6 +451,8 @@ Where did you find this offer? (optional):</textarea>
       buyChecker.hidden = true;
       status.textContent = "";
       delete status.dataset.error;
+      delete status.dataset.gap;
+      inputName.textContent = "mailbox-folder-counts.json";
     }
 
     function showError(message) {
@@ -441,13 +497,14 @@ Where did you find this offer? (optional):</textarea>
       try {
         const batch = convert(csvInput.value, source.value, target.value);
         output.value = `${JSON.stringify(batch, null, 2)}\n`;
-        const rowCount = batch.checks.length;
-        status.textContent = `Converted ${rowCount} folder ${rowCount === 1 ? "row" : "rows"}.`;
-        const { source_cutoff, target_cutoff } = batch;
-        if (!source_cutoff || !target_cutoff) {
-          status.textContent += " A reporting cutoff is missing. The checker will mark every row unverified.";
-        } else if (cutoffInstant(source_cutoff) !== cutoffInstant(target_cutoff)) {
-          status.textContent += " The reporting cutoffs are different. The checker will mark every row unverified.";
+        const kind = batch.checks[0].kind;
+        if (kind === "alias") inputName.textContent = "mailbox-aliases.json";
+        const total = batch.checks.length;
+        const warning = evidenceGap(batch);
+        status.textContent = `Converted ${total} ${kind} ${total === 1 ? "row" : "rows"}.`;
+        if (warning) {
+          status.textContent += " " + warning;
+          status.dataset.gap = "";
         }
         download.disabled = false;
         buyChecker.hidden = false;
@@ -456,19 +513,26 @@ Where did you find this offer? (optional):</textarea>
       }
     });
 
-    document.querySelector("#example").addEventListener("click", () => {
+    const folderExample = `${columns.join(",")}\nM01,F02,true,100,2,98,1\nM02,"F03, Archive",false,42,0,,`;
+    const aliasExample = `${aliasColumns.join(",")}\nM01,A01,true,M01,M02\nM01,A02,true,M01,MISSING_ALIAS\nM02,A03,false,M02,`;
+    function loadExample(example) {
+      if (csvInput.value && ![folderExample, aliasExample].includes(csvInput.value) &&
+          !window.confirm("Replace the current CSV and cutoffs with fictional data?")) return;
+      pendingRead = null;
       file.value = "";
-      csvInput.value = `${columns.join(",")}\nM01,F02,true,100,2,98,1\nM02,"F03, Archive",false,42,0,,`;
+      csvInput.value = example;
       source.value = "2026-11-11T18:00:00Z";
       target.value = "2026-11-11T12:00:00-06:00";
       form.requestSubmit();
-    });
+    }
+    document.querySelector("#example").addEventListener("click", () => loadExample(folderExample));
+    document.querySelector("#alias-example").addEventListener("click", () => loadExample(aliasExample));
 
     download.addEventListener("click", () => {
       const url = URL.createObjectURL(new Blob([output.value], { type: "application/json" }));
       const link = document.createElement("a");
       link.href = url;
-      link.download = "mailbox-folder-counts.json";
+      link.download = inputName.textContent;
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     });
