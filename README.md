@@ -1,6 +1,10 @@
 # Mailbox Migration Evidence Checker Demo
 
-This sample shows how to compare redacted folder counts and alias destinations after a mailbox migration. The 28-second walkthrough shows all four fictional checks. The sample ZIP includes the full written report and the JSON input and output for two of those checks.
+Your source folder has 100 messages. You approved two exclusions and the destination has 98 messages. Can you sign off? The migration report shows one skipped item, so first check whether it was one of the two exclusions.
+
+[Compare the first check, recheck and stale report](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#example-report) using fictional data in your browser. No download or mailbox access is needed.
+
+The 28-second walkthrough below shows the four checks included with the offline checker. The free sample ZIP includes the written report and two of those checks as JSON.
 
 [Watch the walkthrough](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/tag/demo-v1) | [Read the sample report](sample-review.md) | [Download the fictional sample (ZIP)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Evidence-Checker-Fictional-Sample.zip) | [See fictional checker results (PNG)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox.Evidence.Checker.Preview.png)
 
@@ -60,8 +64,18 @@ For a written findings report and one recheck, [request the $250 review](#fixed-
 Moving from Amazon WorkMail? [See the tested cutover example](sample-review.md#review-an-amazon-workmail-cutover).
 
 1. Before ordering, [open the two-check sample input](sample-input.json) and [compare the expected findings](sample-result.json). Use the [export checklist](sample-review.md#check-your-export-fields) to see if your reports cover the same fields.
-2. [Buy the $39 offline checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=readme&utm_campaign=mailbox-checker) and receive the ZIP by email. If you need an invoice or a different delivery method, use the written purchase request below.
-3. Unpack the ZIP and run `python mailbox_review.py --demo` for all four fictional checks. To reproduce the two-check example with the purchased checker, save the public sample input alongside the script and run `python mailbox_review.py --input sample-input.json`.
+2. [Buy the $39 offline checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=readme&utm_campaign=mailbox-checker) and use the download link Fourthwall emails after purchase. If you need an invoice or a different delivery method, use the written purchase request below.
+3. Extract the purchased ZIP and open a terminal in its folder. Run `python mailbox_review.py --input sample.json` to check the installation. Compare the output with the four findings in the bundled `sample-result.json`.
+
+### Which sample am I running?
+
+Keep the free sample and the purchased ZIP in separate folders. Both include a file named `sample-result.json`, but they cover different checks.
+
+| Example | Command from the checker folder | Expected result |
+| --- | --- | --- |
+| Purchased ZIP | `python mailbox_review.py --input sample.json` | F01 matched, A01 exception, F02 review skips, F03 unverified |
+| Built-in demo | `python mailbox_review.py --demo` | `sample_input` holds the example. `sample_result` holds the same four findings. |
+| Free sample (copy only `sample-input.json` beside the purchased script) | `python mailbox_review.py --input sample-input.json` | F02 review skips and A01 exception, matching the free sample’s result file |
 
 [Request the $39 internal-use purchase](mailto:orderreliabilitysprint@gmail.com?subject=Mailbox%20checker%20purchase&body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20purchase%20the%20%2439%20Mailbox%20Evidence%20Checker%20for%20internal%20use%20by%20our%20organization.%0D%0A%0D%0APurchasing%20organization%3A%0D%0APerson%20or%20team%20approving%20payment%3A%0D%0AInvoice%20recipient%20or%20purchasing%20process%20%28optional%29%3A%0D%0ADelivery%20email%20%28if%20different%20from%20this%20address%29%3A%0D%0ARequired%20delivery%20method%20for%20a%20ZIP%20containing%20Python%2C%20if%20any%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A). If you write from your email app, send to **orderreliabilitysprint@gmail.com** with the subject **Mailbox checker purchase**. Include the purchasing organization, who approves payment, and the delivery email if it differs from the reply address. If you have a separate invoice recipient or purchasing process, include that routing. If your IT policy requires a supplier portal or another approved way to receive a ZIP containing Python, name the method in your request. We confirm delivery, use terms, total and payment instructions in that thread. Keep mailbox files and payment details out of the request. For use on client migrations, [request MSP terms](#use-the-checker-on-client-migrations).
 
