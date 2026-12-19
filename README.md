@@ -83,7 +83,7 @@ Using webmail? [Copy the purchase request template](https://robbzzilla.github.io
 
 ### Prepare folder counts from a spreadsheet
 
-[Download the free converter ZIP](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Folder-Count-Converter.zip) with a fictional CSV and a quick start.
+[Download the free converter v2 ZIP](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Folder-Count-Converter-v2.zip) with a fictional CSV and two examples. Use v2 for the commands below. The original ZIP rejects `unknown` and can write timestamps that the checker cannot read.
 
 Use the free [CSV preparation script](prepare_folder_counts.py) with Python 3.11 or later. Once your administrator has mapped folders, redacted identifiers, and reviewed coverage, save a UTF-8 CSV with these headers. The following rows are fictional.
 
@@ -94,7 +94,7 @@ M01,F02,true,100,2,98,1
 M01,F03,false,100,2,,
 ```
 
-Save the script and CSV in the same folder. Use the actual cutoff and time zone offset for each report. Extra zeros after six fractional digits are fine. If the exact time is unknown or more precise than microseconds, use `unknown` for that cutoff (for example, `--target-cutoff unknown`). This writes JSON `null` and leaves the batch unverified. Never round a cutoff to make two reports match. Choose a new output filename.
+If you extracted the ZIP, copy `counts.example.csv` to `counts.csv` for this example. Otherwise, save the script and the sample CSV above as `prepare_folder_counts.py` and `counts.csv` in one folder. Use the actual cutoff and time zone offset for each report. Extra zeros after six fractional digits are fine. If the exact time is unknown or more precise than microseconds, use `unknown` for that cutoff (for example, `--target-cutoff unknown`). This writes JSON `null` and leaves the batch unverified. Never round a cutoff to make two reports match. Choose a new output filename.
 
 ```text
 python prepare_folder_counts.py counts.csv --source-cutoff 2026-11-11T18:00:00Z --target-cutoff 2026-11-11T12:00:00-06:00 --output counts.json
