@@ -1,6 +1,10 @@
 # Mailbox migration evidence review
 
-Get a written check of one Google Workspace to Microsoft 365 migration batch for **$250 USD fixed**. The review covers up to five mailboxes and includes one written recheck.
+For **$250 USD**, I’ll review one Google Workspace to Microsoft 365 migration batch of up to five mailboxes. You get a report and one written recheck. I’ll deliver the report within two business days after you approve the scope in writing and supply all agreed inputs.
+
+[Request a written scope](#request-a-written-scope) · [Read a fictional report](sample-review.md)
+
+**Checking the batch yourself?** The [$39 offline checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=migration-guide&utm_campaign=mailbox-checker) checks folder counts, skips and alias destinations in a prepared JSON batch. It requires Python 3.11 or later. One purchase covers internal use by one organization. Skip this purchase if you already have the Mailbox Migration Sign-Off Kit or the Mailbox & SharePoint Migration Sign-Off Bundle. Both include the checker.
 
 ## What you receive
 
@@ -8,7 +12,7 @@ Get a written check of one Google Workspace to Microsoft 365 migration batch for
 - A list of differences and evidence gaps. Each finding names the affected redacted record and the next check for your administrator.
 - One written recheck of corrected or newly available evidence for the same batch.
 
-Delivery takes two business days after written scope approval and receipt of the complete agreed inputs. The review is AI-assisted. We agree on permitted tools and evidence handling in writing before you share files. Your administrator owns the migration, any live delivery checks and any changes to mail settings.
+I use AI tools to help review the evidence. We agree on permitted tools and evidence handling in writing before you share files. Your administrator owns the migration, any live delivery checks and any changes to mail settings.
 
 ## Check whether your batch is ready
 
@@ -21,6 +25,18 @@ count review. [Open the free folder-count converter](https://robbzzilla.github.i
 a redacted JSON batch.
 
 If your team is preparing its own approval or hold report, the [Mailbox Migration Sign-Off Kit](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-sign-off-kit?utm_source=github&utm_medium=migration-guide&utm_campaign=mailbox-signoff-kit) is $69 for one organization and includes an evidence workbook and a Word report template. [See the fictional sign-off example](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#sign-off-kit).
+
+## Request a written scope
+
+[Open a prefilled message in Gmail](https://mail.google.com/mail/?view=cm&fs=1&to=orderreliabilitysprint%40gmail.com&su=GitHub%20mailbox%20review&body=Hi%20Robert%2C%0D%0A%0D%0AI'd%20like%20to%20request%20a%20written%20scope%20for%20a%20mailbox%20migration%20evidence%20review.%0D%0A%0D%0ASource%20and%20destination%20email%20providers%3A%0D%0ACutover%20date%20and%20time%20zone%3A%0D%0ANumber%20of%20mailboxes%3A%0D%0AAvailable%20reports%20(high-level%20only)%3A%0D%0AWho%20will%20approve%20the%20scope%20and%20payment%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20(optional)%3A) or [use your email app](mailto:orderreliabilitysprint@gmail.com?subject=GitHub%20mailbox%20review&body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20request%20a%20written%20scope%20for%20a%20mailbox%20migration%20evidence%20review.%0D%0A%0D%0ASource%20and%20destination%20email%20providers%3A%0D%0ACutover%20date%20and%20time%20zone%3A%0D%0ANumber%20of%20mailboxes%3A%0D%0AAvailable%20reports%20%28high-level%20only%29%3A%0D%0AWho%20will%20approve%20the%20scope%20and%20payment%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A).
+
+If you write from your own email app, send to **orderreliabilitysprint@gmail.com** with the subject **GitHub mailbox review**. Keep credentials, mailbox addresses and actual report files out of the first message. We will agree on the inputs, reviewer and billing terms before work starts.
+
+Robert Hampton | Order Reliability Sprint
+
+## Provider notes
+
+The $250 review covers Google Workspace to Microsoft 365. The notes below also cover other routes you can check yourself.
 
 ### If you use MigrationWiz with Microsoft Graph
 
@@ -129,12 +145,3 @@ more messages appear after a retry, 11 are present and one still needs
 review. Check any required labels, flags and read status separately.
 If you have comparable counts and a failure summary, see the inputs
 and $39 one-time license on the [Mailbox Evidence Checker order page](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order).
-
-
-## Request a written scope
-
-[Open a prefilled message in Gmail](https://mail.google.com/mail/?view=cm&fs=1&to=orderreliabilitysprint%40gmail.com&su=GitHub%20mailbox%20review&body=Hi%20Robert%2C%0D%0A%0D%0AI'd%20like%20to%20request%20a%20written%20scope%20for%20a%20mailbox%20migration%20evidence%20review.%0D%0A%0D%0ASource%20and%20destination%20email%20providers%3A%0D%0ACutover%20date%20and%20time%20zone%3A%0D%0ANumber%20of%20mailboxes%3A%0D%0AAvailable%20reports%20(high-level%20only)%3A%0D%0AWho%20will%20approve%20the%20scope%20and%20payment%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20(optional)%3A) or [use your email app](mailto:orderreliabilitysprint@gmail.com?subject=GitHub%20mailbox%20review&body=Hi%20Robert%2C%0D%0A%0D%0AI%27d%20like%20to%20request%20a%20written%20scope%20for%20a%20mailbox%20migration%20evidence%20review.%0D%0A%0D%0ASource%20and%20destination%20email%20providers%3A%0D%0ACutover%20date%20and%20time%20zone%3A%0D%0ANumber%20of%20mailboxes%3A%0D%0AAvailable%20reports%20%28high-level%20only%29%3A%0D%0AWho%20will%20approve%20the%20scope%20and%20payment%3A%0D%0AWhere%20did%20you%20find%20this%20offer%3F%20%28optional%29%3A).
-
-If you write from your own email app, send to **orderreliabilitysprint@gmail.com** with the subject **GitHub mailbox review**. Keep credentials, mailbox addresses and actual report files out of the first message. We will agree on the inputs, reviewer and billing terms before work starts.
-
-Robert Hampton | Order Reliability Sprint
