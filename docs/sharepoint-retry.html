@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SharePoint migration sign-off | Reading an SPMT retry</title>
+<meta name="description" content="Trace a failed SharePoint file through an SPMT retry. Compare source IDs, spot an extra file and download the fictional inventory and ItemReport CSVs.">
+<link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-retry.html">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<style>
+:root{--ink:#172e38;--dim:#445e68;--edge:#cbd9d8;--a:#006558;--sea:#daefe7;--paper:#fbfcf8;--soft:#f1f6f3;--br:#e1e8e3;--rust:#913b22;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 "Segoe UI",system-ui,sans-serif}
+a{color:var(--a);text-underline-offset:.18em}a:hover{color:#093748}
+button,summary{font:inherit;color:inherit;cursor:pointer}button{border:0;background:transparent}
+:focus-visible{outline:3px solid #1754bb;outline-offset:3px;border-radius:4px}
+h1,h2,p{margin:0}p{max-width:69ch}
+.slab{width:min(72rem,92%);margin-inline:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:1em;padding:1.05rem 0;border-bottom:1px solid var(--edge);font-size:.94rem}
+.brand{display:inline-flex;gap:.65rem;align-items:center;text-decoration:none;color:var(--ink);font-weight:680}
+.top span,.eyebrow,.tag,.index,.label{font:700 .745rem/1.38 var(--mono);text-transform:uppercase;letter-spacing:.085em}
+.top span{color:var(--dim);text-align:right}
+.hero{padding:clamp(1.8rem,4vw,3rem) 0 1.7rem;position:relative}
+.eyebrow{color:var(--a)}
+h1{font:500 clamp(2.5rem,5.4vw,4.25rem)/1.055 Georgia,serif;letter-spacing:-.047em;margin:.58rem 0 .75rem}
+.hero p:last-child{font-size:clamp(1rem,1.6vw,1.15rem);max-width:63ch;color:var(--dim)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:1.2rem;justify-content:space-between;margin-bottom:1.1rem}
+.switch{background:#e7edea;padding:4px;border-radius:12px;display:grid;grid-template-columns:auto auto auto;gap:3px}
+.switch button{border-radius:9px;padding:.65rem 1.12rem;font-weight:650;font-size:.95rem;line-height:1.35;min-height:44px}
+.switch button:hover{background:#d7e4de}
+.switch button[aria-pressed=true]{background:var(--ink);color:white;box-shadow:0 2px 4px #1235}
+.index{margin-right:.42rem;color:var(--a)}
+[aria-pressed=true] .index{color:#92e3ca}
+.total{display:flex;align-items:center;gap:.9rem;font-size:.93rem;color:var(--dim)}
+.total b{font-size:1.1rem;line-height:1;color:var(--ink)}
+.meter{display:flex;gap:4px}
+.meter i{display:block;width:1.25rem;height:.65rem;background:#dbe4e0;border-radius:3px;border:1px solid #bdccca}
+.meter .good{background:#007969;border-color:#007969}
+.board{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(19rem,1fr);border:1px solid var(--edge);border-radius:15px;box-shadow:0 6px 25px #1d453309;background:white}
+.list{padding:.9rem 1rem 1.05rem;min-width:0}
+.files{display:grid;grid-template-columns:1.4fr .82fr .82fr 1.18fr;align-items:center;gap:.5rem}
+.label{color:var(--dim)}
+.names{padding:.65rem .85rem .85rem}
+.filename{font-weight:650;display:flex;align-items:center;gap:.72rem}
+.doc{position:relative;background:#e8f4ee;color:#075b4d;display:inline-flex;align-items:center;justify-content:center;width:1.9rem;height:2.15rem;font:700 .65rem var(--mono);border-radius:4px;clip-path:polygon(0 0,72% 0,100% 26%,100% 100%,0 100%);flex-shrink:0}
+.doc.pdf{background:#fbe8df;color:#923611}.doc.txt{background:#e4edfb;color:#335580}.doc.zip{background:#eee9f8;color:#61477d}
+.file{border:1px solid transparent;border-top-color:var(--br);border-radius:0;padding:.73rem .79rem;width:100%;text-align:left;font-size:.94rem;min-height:3.85rem;line-height:1.36}
+.file:hover{background:var(--soft)}.file[aria-pressed=true]{border-color:#6ba99c;border-radius:8px;background:#eef9f5;box-shadow:inset 3px 0 0 var(--a)}
+.file[aria-pressed=true]+.file{border-top-color:transparent}
+.no{color:#64777f}.file em{display:none;font-style:normal}
+.status{font-size:.825rem;font-weight:700;line-height:1.4;padding:.23rem .55rem;border-radius:6px;width:fit-content;background:#f6ecd5;color:#764208}
+.confirmed,.retry{background:var(--sea);color:#0a5948}.failed{background:#ffebe4;color:var(--rust)}.missing,.extra{color:#47556e;background:#ebeff5}
+.trace{border-radius:0 14px 14px 0;background:#103744;color:#fbfffc;padding:clamp(1.35rem,2.4vw,2rem);min-width:0}
+.trace .tag{color:#9ddccb}.trace h2{font:500 2.1rem/1.12 Georgia,serif;letter-spacing:-.035em;margin:.65rem 0;overflow-wrap:anywhere}
+.trace p{font-size:.975rem;line-height:1.5;color:#e1eeee}.trace strong{color:#f7d697}
+.events{margin:1.2rem 0;display:grid;gap:1.15rem}
+.event{position:relative;padding-left:1.44rem} .jump{display:none}
+.event:before{content:"";position:absolute;top:.39rem;left:0;border:2px solid #9ddccb;width:.5rem;height:.5rem;border-radius:100%;background:#103744}
+.event:not(:last-child):after{content:"";position:absolute;top:1.13rem;left:.31rem;width:1px;background:#719598;height:calc(100% + .35rem)}
+.event b{display:block;color:white;font-weight:620;line-height:1.35}
+.event small{display:block;font:.8125rem/1.55 var(--mono);color:#d1e5e8;overflow-wrap:anywhere}
+.action{padding-top:1rem;border-top:1px solid #50737b}
+.caption{color:var(--dim);margin:1rem 0 2.3rem;font-size:.985rem;max-width:none}
+.caption strong{color:var(--ink)}
+h2{font-size:1.3rem;line-height:1.28}code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
+.note{background:#edf3ef;border:1px solid #d3dfd9;border-radius:12px;padding:clamp(1.1rem,2.6vw,1.8rem);display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.note p{font-size:.968rem;margin:.6rem 0}.note p:last-child{margin-bottom:0}
+#get{display:flex;flex-wrap:wrap;gap:.5rem}
+#get a{display:inline-flex;align-items:center;justify-content:center;background:white;border:1px solid #a8c4b9;color:#055847;text-decoration:none;border-radius:7px;font:600 .86rem var(--mono);padding:.68rem;min-height:44px}
+#get a:hover{border-color:var(--a);background:var(--sea)}
+.bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin:2rem 0;padding-top:1rem;border-top:1px solid var(--edge);font-size:.9rem}
+@media(max-width:1080px){.board{grid-template-columns:minmax(0,1.6fr) minmax(18rem,1fr)}.list{padding:.5rem}.doc{display:none}.file{font-size:.88rem;padding:.68rem}.status{font-size:.78rem}.names{font-size:.695rem}.row{gap:.8rem}.switch button{padding:.6rem .8rem}}
+@media(max-width:900px){.jump{display:inline-flex;font-size:.9rem;align-items:center;min-height:44px}.trace .jump{color:#b8f7e5;margin-top:.65rem}.board,.note{grid-template-columns:minmax(0,1fr)}.trace{border-radius:0 0 14px 14px}.events{display:flex;flex-wrap:wrap;column-gap:2rem}.event:not(:last-child):after{display:none}.doc{display:inline-flex}.row{gap:1rem}.note{gap:1.5rem}.meter{display:none}.total{width:100%;justify-content:space-between}}
+@media(max-width:640px){.slab{width:92%}.top{font-size:.85rem}.top span{font-size:.65rem}.hero{padding-bottom:1.3rem}.eyebrow{font-size:.69rem}.switch{width:100%;grid-template-columns:repeat(3,1fr);padding:3px}.switch button{font-size:.86rem;padding:.4rem .16rem}.index{display:block;margin:0 0 .15rem}.file{grid-template-columns:1fr 1fr;gap:.3rem;padding:.6rem .72rem}.doc,.names{display:none}.file em{display:inline;font:600 .72rem var(--mono);color:#4b666e}.filename{font-size:.97rem}.status{grid-column:2;grid-row:1;justify-self:end}.total{gap:.3rem;font-size:.87rem}.total .jump{font-size:.82rem}.total b{font-size:1rem}.meter i{width:.92rem}.trace h2{font-size:1.8rem}.events{display:grid;gap:.9rem}.caption{margin-bottom:1.6rem}.note p,.caption,.trace p{font-size:.94rem}.bottom{align-items:flex-start;flex-direction:column}}
+@media(max-width:369px){.total{flex-wrap:wrap}.meter{display:none}.file{padding:.55rem .42rem}.switch button{font-size:.8rem}.status{font-size:.73rem}.filename{font-size:.9rem}.row{gap:.75rem}.top span{font-size:.6rem}.top{gap:.4rem}}
+@media print{.top,.switch,#get,.bottom,.jump{display:none}.trace{background:white;color:#111;border:1px solid #444}.trace :is(p,b,small,.tag,strong){color:#111}.file{padding:.38rem}.hero{padding:1rem 0}.status{border:1px solid currentColor}.note{break-inside:avoid}.caption{margin-bottom:1rem}}
+</style>
+</head>
+<body>
+<header class="slab top">
+ <a class="brand" href="./"><svg aria-hidden="true" viewBox="0 0 36 36" width="31" height="31" fill="none"><rect width="36" height="36" rx="9" fill="#103744"/><path d="M9 10h16v4M9 17h8M9 24h5" stroke="#edfcf4" stroke-width="2.5" stroke-linecap="round"/><path d="m18 22 3 3 7-8" stroke="#84e1b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Migration evidence</a>
+ <span>SharePoint &nbsp;/&nbsp; Field notes</span>
+</header>
+<main class="slab">
+ <div class="hero">
+  <p class="eyebrow">SharePoint Migration Tool &nbsp;·&nbsp; Fictional review</p>
+  <h1>Did the retry fix it?</h1>
+  <p>Five files were due to move to SharePoint. Follow <b>Budget.xlsx</b> through two rounds, then change one source ID. Select any file to trace its evidence.</p>
+ </div>
+ <noscript>Enable JavaScript to explore the examples. In the combined reports, one expected file succeeds immediately and one on retry. One fails, one is skipped and one is missing. An extra success falls outside the inventory.</noscript>
+ <section aria-label="Report comparison" id="demo" tabindex="-1" hidden>
+  <div class="row">
+   <div role="group" aria-label="Reports to compare" class="switch">
+    <button data-mode="0"><span class="index">01</span>First run</button>
+    <button data-mode="1"><span class="index">02</span>Add retry</button>
+    <button data-mode="2"><span class="index">03</span>Change ID</button>
+   </div>
+   <div class="total"><div class="meter" aria-hidden="true"></div><span id="sum" role="status"></span><a href="#trace" class="jump">Records ↓</a></div>
+  </div>
+  <div class="board">
+   <div class="list">
+    <div class="files names label" aria-hidden="true"><span>File</span><span>R0 · First</span><span>R1 · Retry</span><span>Finding</span></div>
+    <div id="rows" role="group" aria-label="Inspect a file"></div>
+   </div>
+   <section class="trace" aria-live="polite" aria-atomic="true" aria-label="Record details" id="trace" tabindex="-1"></section>
+  </div>
+  <p class="caption" id="takeaway"></p>
+ </section>
+ <section class="note" aria-label="Reproduce this example">
+  <div>
+   <h2>Check the rows yourself</h2>
+   <p id="source"></p>
+   <div id="get"></div>
+   <p>These small CSVs contain fictional records. The walkthrough accepts no uploads. The downloads follow the selected example.</p>
+  </div>
+  <div>
+   <h2>Before you sign off</h2>
+   <p>Start with an independent inventory. Match source, destination and file name against full <code>ItemReport</code> files. A failures-only report leaves out the successes. Confirm the status vocabulary with the migration owner.</p>
+   <p>This example uses <code>Success</code>, one task and one migration job. Review different task or job IDs separately. The owner still needs to verify target content and permissions.</p>
+   <p><a href="https://learn.microsoft.com/en-us/sharepointmigration/using-the-sharepoint-migration-tool-reports#item-report">Read Microsoft’s report field definitions</a></p>
+  </div>
+ </section>
+ <footer class="bottom">
+  <a href="./">Try the mailbox CSV converter</a>
+  <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#sharepoint-migration-sign-off">SharePoint Migration Sign-Off · Scope and limits →</a>
+ </footer>
+</main>
+<script>
+"use strict";
+// Values observed in three fixed teaching examples. No customer data or upload path.
+const sample = {"files":["Source,Destination,File name\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Forecast.xlsx\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Approvals.pdf\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Notes.txt\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Archive.zip","Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID,Message\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Forecast.xlsx,Success,demo-job,R0,demo-task,101,201,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx,Failed,demo-job,R0,demo-task,102,,Upload failed","Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID,Message\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx,Success,demo-job,R1,demo-task,102,202,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Approvals.pdf,Failed,demo-job,R1,demo-task,103,,Source unavailable\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Notes.txt,Skipped,demo-job,R1,demo-task,104,,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Misc.txt,Success,demo-job,R1,demo-task,106,206,","Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID,Message\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx,Success,demo-job,R1,demo-task,999,202,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Approvals.pdf,Failed,demo-job,R1,demo-task,103,,Source unavailable\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Notes.txt,Skipped,demo-job,R1,demo-task,104,,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Misc.txt,Success,demo-job,R1,demo-task,106,206,"],"results":[["confirmed","failed","missing","missing","missing"],["confirmed","retry","failed","review","missing","extra"],["confirmed","review","failed","review","missing","extra"]]};
+const labels = {confirmed:"Matched",retry:"Recovered",failed:"Failed",missing:"Missing",review:"Review",extra:"Outside list"};
+const names = ["inventory.csv","ItemReport_R0.csv","ItemReport_R1.csv","ItemReport_R1_changed.csv"];
+const takeaways = [
+ ["One match, four open files.","Budget.xlsx failed. Three other expected files have no report row yet. Missing evidence alone cannot tell you whether a file moved."],
+ ["Three success rows, two matches.","Misc.txt is outside the inventory. Of the five expected files, three still need attention. Review the extra file separately."],
+ ["One ID changes the decision.","The retry now names source item 999 instead of 102. Only Forecast.xlsx has an uncontested match. Review the four remaining files and the extra row."]
+];
+const hints = [
+ "Compare the actual file and its permissions at the destination before closing this item.",
+ "Keep both records. The source ID is stable, and the later round reports success.",
+ "Check source availability before requesting another attempt. Retain the failure record.",
+ "Ask why this file was skipped. Document an approved exclusion or get new evidence.",
+ "Ask for the full report covering this file. Check the path against the original inventory.",
+ "Check the agreed scope. An extra file cannot cover a missing one even if both have similar names."
+];
+const byId = id => document.getElementById(id);
+const rows = byId("rows");
+const modeButtons = Array.from(document.querySelectorAll("[data-mode]"));
+const data = sample.files.map(csv => csv.split("\n").slice(1).map(row => row.split(",")));
+const files = data[0].map(row => row[2]);
+files.push(data[2][3][2]);
+const links = [];
+let mode = 1, selected = 1;
+// These four fixed CSVs have no quoted fields. File order matches the bundled example.
+function rec(index, file) {
+ const n = data[index].findIndex(r => r[2] === file);
+ if (n === -1) return null;
+ const row = data[index][n];
+ return {number:n+2, status:row[3], src:row[7], dst:row[8], reason:row[9]};
+}
+function reportEvent(slot, label, file) {
+ const r = rec(slot,file);
+ const body = r ? "<b>"+label+" · "+r.status+"</b><small>"+names[slot]+" · record "+r.number+"</small><small>Source "+r.src+(r.dst?" → Destination "+r.dst:"")+"</small>"+(r.reason?"<small>"+r.reason+"</small>":"") :
+ "<b>"+label+" · No row</b><small>No match in "+names[slot]+"</small>";
+ return '<div class="event">'+body+'</div>';
+}
+function showRecord(i) {
+ selected = i;
+ Array.from(rows.children).forEach((btn,j)=>btn.setAttribute("aria-pressed",String(i===j)));
+ const file = files[i], kind = sample.results[mode][i];
+ let next = hints[i];
+ if(kind==="missing") next = hints[4];
+ if(kind==="failed" && i===1) next = "The upload failed. Compare source ID 102 with the next report before accepting a retry.";
+ if(mode===2 && i===1) next = "The file name matches, but source IDs 102 and 999 disagree. Ask the owner to confirm which item moved before accepting the retry.";
+ const ref = i===5 ? "Outside inventory" : "Inventory · record " + (i+2);
+ byId("trace").innerHTML = '<div class="tag">'+ref+'</div><h2>'+file+'</h2><div class="events">'+
+ reportEvent(1,"R0",file)+(mode ? reportEvent(mode+1,"R1",file) : "")+
+ '</div><p class="action"><strong>'+labels[kind]+'.</strong> '+next+'</p><a class="jump" href="#demo">↑ Back to files</a>';
+}
+function compare(m) {
+ mode = m;
+ const results = sample.results[m];
+ modeButtons.forEach((btn,j)=>btn.setAttribute("aria-pressed",String(m===j)));
+ const count = results.filter(x=>x==="confirmed"||x==="retry").length;
+ document.querySelector(".meter").innerHTML = '<i class="good"></i>'.repeat(count)+'<i></i>'.repeat(5-count);
+ byId("sum").innerHTML = '<b>'+count+' of 5</b> expected files matched';
+ rows.replaceChildren();
+ results.forEach((kind,i)=>{
+  const file = files[i], ext = file.split(".")[1];
+  const a = rec(1,file)?.status || "No row", b = m ? (rec(m+1,file)?.status||"No row") : "Not added";
+  const btn = document.createElement("button");
+  btn.className = "files file";
+  btn.dataset.result = kind;
+  btn.setAttribute("aria-label",file+", first run "+a+", retry "+b+", finding "+(m===2&&i===1?"ID conflict":labels[kind])+". Inspect records");
+  btn.setAttribute("aria-controls","trace");
+  btn.innerHTML = '<span class="filename"><span aria-hidden="true" class="doc '+ext+'">'+(ext.toUpperCase())+'</span>'+file+'</span>'+
+  '<span class="'+(a==="No row"?"no":"")+'"><em>R0 · </em>'+a+'</span>'+
+  '<span class="'+(b==="No row"||!m?"no":"")+'"><em>R1 · </em>'+b+'</span>'+
+  '<span class="status '+kind+'">'+(m===2&&i===1?"ID conflict":labels[kind])+'</span>';
+  btn.addEventListener("click",()=>showRecord(i));
+  rows.append(btn);
+ });
+ showRecord(1);
+ byId("takeaway").innerHTML="<strong>"+takeaways[m][0]+"</strong> "+takeaways[m][1];
+ byId("source").textContent = ["First run only. Compare the inventory with R0.","Two rounds. Find source ID 102 in both reports.","Changed example. Only the retry source ID for Budget.xlsx differs from example 02."][m];
+ links.splice(0).forEach(url=>URL.revokeObjectURL(url));
+ byId("get").replaceChildren();
+ for(const i of (m ? [0,1,m+1] : [0,1])) {
+  const link = document.createElement("a");
+  link.href=URL.createObjectURL(new Blob([sample.files[i]],{type:"text/csv;charset=utf-8"}));
+  links.push(link.href);link.download=names[i];link.textContent="↓ "+["Inventory","R0","R1","R1 changed"][i];
+  link.setAttribute("aria-label","Download "+names[i]);
+  byId("get").append(link);
+ }
+}
+modeButtons.forEach((btn,i)=>btn.addEventListener("click",()=>compare(i)));
+compare(1);
+byId("demo").hidden=false;
+</script>
+</body>
+</html>

@@ -140,6 +140,8 @@ This companion tool compares an independently prepared file inventory with Micro
 
 Before buying, confirm you have full `ItemReport` CSVs. The initial and retry reports passed to one review must share the same `Task ID` and the same `Migration job ID`. Review reports with different IDs as separate batches.
 
+[Trace a retry in the interactive field note](https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-retry.html). See why three success rows cover just two expected files. Switch to a conflicting source ID, inspect the evidence for each file and download the fictional CSVs. The example accepts no uploads.
+
 In the fictional example, the inventory calls for five files. One has a reported success, one succeeds in the supplied retry report, one fails, one has a skipped status that needs review, and one has no report record. One extra report item is outside the expected inventory. The findings refer to the specific report filenames and CSV records.
 
 The reviewer confirms the successful status value for their report and checks the scope before signing off. The tool reviews supplied evidence. Target content and permissions require separate checks. See [Microsoft's item report documentation](https://learn.microsoft.com/en-us/sharepointmigration/using-the-sharepoint-migration-tool-reports#item-report).
