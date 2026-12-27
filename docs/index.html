@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="Robert Hampton, Order Reliability Sprint">
   <meta name="description" content="Prepare folder counts or alias destinations as JSON in your browser using redacted CSV files. Compare migration evidence with the $39 offline checker.">
   <link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
   <meta property="og:type" content="website">
@@ -60,6 +61,11 @@
     @media (forced-colors: active) { .scenarios input:checked + label { outline: 2px solid Highlight; text-decoration: underline; } }
     .report summary { color: #8ef0cb; }
     summary { cursor: pointer; font-weight: 600; }
+    #draft-help { border-left: .25rem solid #1c6b63; background: #f1faf8; padding: .7rem .9rem; overflow-wrap: anywhere; }
+    #draft-help p { margin: 0; }
+    #draft-help p + p { margin-top: .5rem; }
+    #draft-help strong { color: #124c46; }
+    #draft-help .changed { color: #842f13; font-weight: 650; }
     #converter h2 { font-size: 1.35rem; margin: 0; }
     #converter > p:first-of-type { margin-top: .4rem; }
     p { line-height: 1.55; }
@@ -85,7 +91,7 @@
     #exchange summary { color: #114743; font-size: 1.06rem; }
     #exchange .dates > div { min-width: 0; }
     #exchange p { overflow-wrap: anywhere; }
-    #ex-status:not(:empty) { padding: .65rem 1rem; background: #e5f1ee; border-left: 3px solid currentColor; }
+    #ex-status:not(:empty) { max-height: 10rem; overflow: auto; padding: .65rem 1rem; background: #e5f1ee; border-left: 3px solid currentColor; }
     #ex-status[data-error] { background: #fff2ed; }
     #ex-pair { background: #114743; color: #fff; }
     a { color: #114743; }
@@ -200,8 +206,9 @@
         <label for="ex-draft">Draft CSV in source order</label>
         <textarea id="ex-draft" readonly spellcheck="false"></textarea>
         <p>Only source rows enter the draft. Review destination-only codes separately. A missing destination stays blank. Pairing a code does not confirm the counts match.</p>
-        <p>Fill in <code>approved_exclusions</code> for each row, using 0 only if there are none. Enter <code>skipped_items</code> when known. Change <code>coverage_confirmed</code> to <code>true</code> only after verifying coverage. Then open the completed CSV below and enter both reporting cutoffs.</p>
+        <p>Fill in <code>approved_exclusions</code> for each row, using 0 only if there are none. Enter <code>skipped_items</code> when known. Change <code>coverage_confirmed</code> to <code>true</code> only after verifying coverage. Edit a copy here or download the draft and finish it in a spreadsheet.</p>
         <div class="actions">
+          <button type="button" id="ex-edit">Edit a copy below</button>
           <button type="button" id="ex-save">Download draft CSV</button>
           <a href="#converter">Open the free converter</a>
         </div>
@@ -210,11 +217,13 @@
     </details>
     <form id="converter" aria-labelledby="converter-title">
       <h2 id="converter-title">Free mailbox CSV converter</h2>
-      <p>Convert one redacted CSV of folder counts or alias destinations into JSON. Data stays in this browser. The $39 offline checker compares the records and reports findings.</p>
+      <p>Convert a redacted CSV of folder counts or alias destinations to JSON. Microsoft 365 admins can use this converter free at work. It runs in your browser without an upload, sign-in or tenant connection.</p>
+      <p class="terms">By Robert Hampton · Order Reliability Sprint. The separate $39 offline checker compares the records and reports findings.</p>
       <div class="actions" style="margin: 0 0 1rem">
         <button id="example" type="button">Try fictional folders</button>
         <button id="alias-example" type="button">Try fictional aliases</button>
         <a href="#example-report">See sample findings</a>
+        <a href="#exchange" id="pair-link">Pair two Exchange reports</a>
       </div>
       <details id="aliases">
         <summary>Prepare an alias CSV</summary>
@@ -230,6 +239,11 @@
       </select>
       <label for="file">Open a local CSV file</label>
       <input id="file" type="file" accept=".csv,text/csv">
+      <div id="draft-help" hidden>
+        <p><strong>Exchange draft copy</strong> · Check every row. Enter approved exclusions, using 0 only if there are none. Leave unknown skip counts blank. Confirm coverage only when verified and enter both cutoffs below.</p>
+        <p id="copied-summary"></p>
+        <p id="copy-state"></p>
+      </div>
       <label for="csv">CSV input</label>
       <textarea id="csv" spellcheck="false" aria-describedby="header aliases" required></textarea>
       <details id="header">
@@ -465,6 +479,7 @@ Where did you find this offer? (optional):</textarea>
       const describe = list => list.length + (list.length ? " (" + list.join(", ") + ")" : "");
       return {
         csv: draft.join("\r\n") + "\r\n",
+        copySummary: "Source rows when paired: " + left.size + ". Missing destination counts: " + missing.length + ". Destination-only rows left out: " + extra.length + ".",
         summary: "Paired codes: " + (left.size - missing.length) + ". Source only: " + describe(missing) + ". Destination only: " + describe(extra) + ". Codes are case-sensitive."
       };
     }
@@ -476,8 +491,22 @@ Where did you find this offer? (optional):</textarea>
     const exDraft = document.querySelector("#ex-draft");
     const exStatus = document.querySelector("#ex-status");
     const exOutput = document.querySelector("#ex-output");
+    const draftHelp = document.querySelector("#draft-help");
+    const copyState = document.querySelector("#copy-state");
+    let pairedSnapshot = "";
+    function detachDraft() {
+      draftHelp.hidden = true;
+      csvInput.setAttribute("aria-describedby", "header aliases");
+    }
+    function warnIfCopied() {
+      if (draftHelp.hidden) return;
+      clearOutput();
+      copyState.classList.add("changed");
+      copyState.textContent = "The reports above changed. Check this earlier copy before converting, or pair the reports again and make a new copy.";
+    }
     function resetDraft() {
       exOutput.hidden = true;
+      pairedSnapshot = "";
       exDraft.value = "";
       exStatus.textContent = "";
       delete exStatus.dataset.error;
@@ -486,6 +515,7 @@ Where did you find this offer? (optional):</textarea>
       resetDraft();
       try {
         const result = pairExchange(exId.value, exSource.value, exTarget.value);
+        pairedSnapshot = result.copySummary;
         exDraft.value = result.csv;
         exStatus.textContent = result.summary;
         exOutput.hidden = false;
@@ -500,13 +530,39 @@ Where did you find this offer? (optional):</textarea>
     }
     openGuide();
     window.addEventListener("hashchange", openGuide);
-    exchange.addEventListener("input", resetDraft);
+    document.querySelector("#pair-link").addEventListener("click", () => { exchange.open = true; });
+    exchange.addEventListener("input", () => {
+      resetDraft();
+      warnIfCopied();
+    });
     document.querySelector("#ex-pair").addEventListener("click", pairReports);
     document.querySelector("#ex-demo").addEventListener("click", () => {
+      if ((exId.value || exSource.value || exTarget.value) &&
+          !window.confirm("Replace the mailbox code and both Exchange reports with fictional data?")) return;
+      warnIfCopied();
       exId.value = "M01";
       exSource.value = "FolderPath,ItemsInFolder\nF01,100\nF02,0\nF03,42";
       exTarget.value = "FolderPath,ItemsInFolder\nF02,0\nF01,98\nF04,5";
       pairReports();
+    });
+    document.querySelector("#ex-edit").addEventListener("click", () => {
+      if (exOutput.hidden || !exDraft.value) return;
+      if ((csvInput.value || source.value || target.value || file.files.length || pendingRead) &&
+          !window.confirm("Replace the converter input with this draft and clear both cutoffs and the previous result?")) return;
+      pendingRead = null;
+      file.value = "";
+      source.value = "";
+      target.value = "";
+      csvInput.value = exDraft.value;
+      clearOutput();
+      document.querySelector("#copied-summary").textContent = pairedSnapshot;
+      copyState.classList.remove("changed");
+      copyState.textContent = "This is a separate copy. Edits here leave the reports above unchanged.";
+      draftHelp.hidden = false;
+      csvInput.setAttribute("aria-describedby", "draft-help header");
+      csvInput.focus({ preventScroll: true });
+      csvInput.setSelectionRange(0, 0);
+      draftHelp.scrollIntoView({ block: "start" });
     });
     document.querySelector("#ex-save").addEventListener("click", () => {
       if (exOutput.hidden || !exDraft.value) return;
@@ -535,7 +591,11 @@ Where did you find this offer? (optional):</textarea>
     }
 
     form.addEventListener("input", clearOutput);
-    csvInput.addEventListener("input", () => { file.value = ""; });
+    csvInput.addEventListener("input", () => {
+      pendingRead = null;
+      file.value = "";
+      if (!csvInput.value.startsWith(columns.join(","))) detachDraft();
+    });
     async function readCsvFile() {
       const selected = file.files[0];
       if (!selected) return;
@@ -547,6 +607,7 @@ Where did you find this offer? (optional):</textarea>
         const bytes = await selected.arrayBuffer();
         if (pendingRead !== reading || file.files[0] !== selected) return;
         const contents = new TextDecoder(reading.encoding, { fatal: true }).decode(bytes);
+        detachDraft();
         csvInput.value = contents;
         clearOutput();
       } catch {
@@ -594,6 +655,7 @@ Where did you find this offer? (optional):</textarea>
           !window.confirm("Replace the current CSV and cutoffs with fictional data?")) return;
       pendingRead = null;
       file.value = "";
+      detachDraft();
       csvInput.value = example;
       source.value = "2026-11-11T18:00:00Z";
       target.value = "2026-11-11T12:00:00-06:00";
