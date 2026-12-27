@@ -61,7 +61,9 @@ Use cutoffs that are exact to microseconds or coarser. If the only
 available cutoff is finer, mark it unknown instead of rounding it.
 For a written findings report and one recheck, [request the $250 review](#fixed-price-mailbox-migration-review).
 
-Moving from Amazon WorkMail? [See the tested cutover example](sample-review.md#review-an-amazon-workmail-cutover).
+Moving from Amazon WorkMail? [Pair a redacted alias map with a destination list](https://robbzzilla.github.io/mailbox-evidence-checker-demo/workmail-alias-worksheet.html) for free. This browser worksheet keeps coverage unconfirmed and exports destination-only rows separately.
+
+[See the tested cutover example](sample-review.md#review-an-amazon-workmail-cutover).
 
 1. Before ordering, [open the two-check sample input](sample-input.json) and [compare the expected findings](sample-result.json). Use the [export checklist](sample-review.md#check-your-export-fields) to see if your reports cover the same fields.
 2. [Buy the $39 offline checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=readme&utm_campaign=mailbox-checker) and use the download link Fourthwall emails after purchase. If you need an invoice or a different delivery method, use the written purchase request below.

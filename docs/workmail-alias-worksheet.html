@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="author" content="Robert Hampton, Order Reliability Sprint">
+<meta name="description" content="Pair redacted Amazon WorkMail alias codes with a destination export in your browser. Download a draft CSV and a separate list of destination-only aliases.">
+<title>Amazon WorkMail migration · Free alias worksheet</title>
+<link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/workmail-alias-worksheet.html">
+<meta property="og:title" content="Amazon WorkMail migration · Free alias worksheet">
+<meta property="og:description" content="A matched count can hide two swapped inboxes. Pair redacted lists by alias before you retire the source.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/workmail-alias-worksheet.html">
+<style>
+:root{--ink:#102d35;--quiet:#425d63;--sea:#006357;--line:#c9d7d3;--tea:#d7f0e6;--sky:#f4f7f4;--lemon:#ffda92;--mono:ui-monospace,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{background:var(--sky);color:var(--ink);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;overflow-wrap:anywhere}
+a{color:var(--sea);text-underline-offset:.18em;text-decoration-thickness:.08em}
+a:hover{color:#1f446c}
+h1,h2,h3,p,figure,pre,dl,dd,ul,ol{margin:0}
+h1,h2,h3{line-height:1.13;letter-spacing:-.036em;text-wrap:balance}
+h1{font-size:clamp(2rem,4.3vw,3.6rem);font-weight:720;line-height:1.04;margin:.39em 0 .3em}
+h2{font-size:clamp(1.38rem,2.3vw,1.85rem)}
+h3{font-size:1.1rem}
+main,nav,footer{width:min(1100px,93%);margin:auto}
+nav,.row,.actions,footer,.tabs,.stats{display:flex;align-items:center;gap:.65rem 1.1rem;flex-wrap:wrap}
+nav,footer,.row{justify-content:space-between}
+nav{padding:1rem 0}
+.brand{display:inline-flex;gap:.55rem;align-items:center;color:var(--ink);text-decoration:none;font-weight:730;letter-spacing:-.03em}
+.brand svg{flex:none}
+nav a:last-child{font-size:.91rem;font-weight:570}
+.lead{background:#10393e;color:white;display:grid;grid-template-columns:1.36fr 1fr;align-items:center;gap:1.6rem;padding:clamp(1.3rem,3.6vw,2.65rem);border-radius:1.1rem;box-shadow:inset 0 0 0 1px #204a4e}
+.tag,dt,.number{font-size:.74rem;font-weight:730;letter-spacing:.1em;text-transform:uppercase}
+.tag{display:inline-flex;gap:.55rem;align-items:center;color:#9fe3c8}
+.tag:before{content:"";width:.54rem;height:.54rem;background:var(--lemon);border-radius:50%}
+.lead p{color:#deefed;font-size:1.05rem;max-width:51ch}
+.lead figure{padding:1rem 1.1rem 1.05rem;background:#0b3036;border:1px solid #386164;border-radius:.85rem}
+.lead figure svg{display:block;margin:0 auto;width:100%;max-width:355px}
+.lead figcaption{font-size:.89rem;line-height:1.47;color:#e1f3eb}
+.lead strong{color:var(--lemon)}
+.sheet{background:white;border:1px solid var(--line);border-radius:1rem;padding:clamp(1rem,2.7vw,1.7rem);margin-top:1rem}
+.fields,.bottom{display:grid;grid-template-columns:1fr 1fr;gap:1.15rem;margin:1rem 0}
+.fields>*{min-width:0}
+.hint,.source p,footer,p.muted{color:var(--quiet);font-size:.93rem}
+.row+p,.row+div+p,.sheet h2+p,.sheet h3+p,.source p{margin-top:.56rem}
+button,.buy{appearance:none;font:inherit;font-size:.94rem;font-weight:655;padding:.66rem .96rem;line-height:1.3;min-height:44px;border-radius:.51rem;background:var(--sea);color:#fff;border:1px solid var(--sea);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button:hover,.buy:hover{background:#004b42;color:#fff}
+button.alt{color:var(--sea);background:white;border-color:#99b5b2}
+button.alt:hover{background:#eff8f5;border-color:var(--sea)}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+button:disabled{opacity:.54;cursor:default}
+button:focus-visible,a:focus-visible,summary:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:3px solid #af5400;outline-offset:3px}
+label{font-size:1rem;font-weight:670;display:block;margin-bottom:.44rem}
+.number{display:inline-block;color:var(--sea);padding-right:.42rem}
+textarea,pre{display:block;width:100%;border:1px solid #90a9a5;border-radius:.5rem;padding:.78rem .88rem;background:#fafcfb;color:var(--ink);font: .94rem/1.54 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{height:9.1rem;resize:vertical;min-height:6rem}
+textarea[aria-invalid=true]{border:2px solid #a03714}
+code{font-family:var(--mono);font-size:.95em}
+.meta{color:var(--quiet);font-size:.86rem;line-height:1.4;margin-top:.4rem}
+.state{display:inline-block;font-size:.82rem;line-height:1.3;font-weight:660;background:var(--tea);color:#164e44;padding:.42rem .74rem;border-radius:1rem}
+details{margin:.95rem 0 0;border-top:1px solid var(--line);padding-top:.86rem}
+summary{font-weight:630;color:var(--sea);cursor:pointer}
+summary+p,details p+p,.source p+p{margin-top:.6rem}
+#message:not(:empty){margin-top:.8rem;border-left:4px solid var(--sea);padding:.25rem .8rem;background:#f0f8f4}
+#message.bad:not(:empty){background:#fff1ec;border-color:#a13914;color:#832812}
+.stats{gap:0;margin:1rem 0;background:#f0f6f3;border-radius:.7rem;padding:.84rem 0}
+.stats div{flex:1;min-width:0;padding:.12rem 1rem}
+.stats div+div{border-left:1px solid #b7d1c9}
+dt{font-size:.69rem;letter-spacing:.073em;color:var(--quiet)}
+dd{font-size:1.6rem;font-weight:660;font-variant-numeric:tabular-nums}
+.tabs{gap:.45rem;margin-bottom:.85rem}
+.tabs button{font-size:.88rem;padding:.45rem .72rem}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.94rem;table-layout:fixed}
+th,td{padding:.62rem .53rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.84rem;line-height:1.3;color:var(--quiet);background:#f5f7f6}
+th:last-child{width:28%}
+td{font-family:var(--mono)}
+td:last-child,.empty{font-family:inherit}
+td span,.empty{font-size:.88rem;color:var(--quiet)}
+td span.note{color:#834103;background:#fff3d9;border-radius:.3rem;padding:.1rem .3rem}
+#pages{margin-top:.85rem}
+#results .actions{margin-top:1.05rem}
+.review{background:#f9faf7;border:1px solid var(--line);border-radius:.6rem;margin-top:1rem;padding:.9rem 1rem}
+.review p,.source p{margin-top:.45rem}
+.bottom{align-items:start;margin:0;gap:1rem}
+.bottom .sheet{align-self:stretch}
+.bottom .buy{margin:.95rem 0 .15rem}
+.source ol{padding-left:1.3rem;margin:.87rem 0 0}
+.source li+li{margin-top:.65rem}
+#pitch{background:#e6f3ed;border-color:#bcdacf}
+#pitch .meta{margin-top:.76rem}
+footer{margin-top:1.3rem;border-top:1px solid var(--line);padding:1rem 0 2.3rem;font-size:.84rem}
+[hidden]{display:none!important}
+@media(max-width:830px){.lead{grid-template-columns:1.14fr 1fr;gap:1rem}.lead figure{padding:.72rem}.stats div{padding:0 .66rem}dt{font-size:.65rem}.bottom{grid-template-columns:1fr;gap:0}}
+@media(max-width:700px){.lead,.fields{grid-template-columns:1fr}.lead figure{display:flex;align-items:center;gap:.7rem}.lead figure svg{width:48%;flex:none}.lead figcaption{font-size:.81rem}.stats{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 0}.stats div:nth-child(3){border:0}.row{gap:.7rem}.fields{gap:.91rem}.tabs{gap:.35rem}nav{gap:.36rem}.actions{gap:.55rem}.actions button,.actions a.buy{flex:1 1 auto}.stats div{padding-left:.82rem}.lead p{font-size:1rem}}
+@media(max-width:580px){table,tbody,tr,td{display:block}thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}tr{padding:.66rem 0;border-top:1px solid var(--line)}td{border:0;display:grid;grid-template-columns:6.9rem minmax(0,1fr);padding:.11rem 0}td:before{content:attr(data-label);color:var(--quiet);font:.85rem/1.6 system-ui,sans-serif}.empty{display:block}.empty:before{content:none}.tabs button{font-size:.84rem}.lead figure svg{width:46%}textarea{font-size:1rem}.row button{font-size:.88rem}}
+@media(max-width:445px){.lead figure{display:block}.lead figure svg{width:100%}.lead{gap:.7rem}.lead figcaption{margin:.3rem 0 0}.lead figure{padding:.42rem .78rem .75rem}.row .state{order:-1}nav{padding:.74rem 0}.brand{font-size:.95rem}nav a:last-child{font-size:.82rem}}
+@media print{body{background:white;color:black}nav,.actions,.tabs,button,.buy,.fields,details{display:none}.lead,.lead p,.lead strong,.lead figcaption,.tag,.lead figure{background:white;color:black}.lead figure svg{display:none}.bottom{display:block}}
+</style>
+</head>
+<body>
+<nav aria-label="Mailbox tools">
+<a class="brand" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/"><svg aria-hidden="true" viewBox="0 0 34 32" width="34" height="32" fill="none"><rect width="34" height="32" rx="9" fill="#006357"/><path d="M7 10h20v13H7z M7 10l10 8 10-8" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><circle cx="26" cy="9" r="4" fill="#ffda92" stroke="#006357" stroke-width="1.6"/></svg>Mailbox Evidence Checker</a>
+<a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter">Open CSV converter &rarr;</a>
+</nav>
+<main>
+<header class="lead">
+<div>
+<div class="tag">Amazon WorkMail migration</div>
+<h1>Where did each alias land?</h1>
+<p>Pair the approved map with the destination list by alias code. Download a worksheet for your administrator to review before retiring the source.</p>
+</div>
+<figure>
+<svg role="img" aria-label="Example with swapped mailboxes. Alias A01 should reach M01 but goes to M02. Alias A02 should reach M02 but goes to M01." viewBox="0 0 336 120" xmlns="http://www.w3.org/2000/svg">
+<g fill="#bbd6d4" font-family="system-ui,sans-serif" font-size="12" font-weight="650" letter-spacing=".6"><text x="0" y="14">APPROVED</text><text x="334" y="14" text-anchor="end">OBSERVED</text></g>
+<g fill="#184c50" stroke="#397577"><rect x="1" y="27" width="119" height="35" rx="8"/><rect x="1" y="76" width="119" height="35" rx="8"/><rect x="224" y="27" width="111" height="35" rx="8"/><rect x="224" y="76" width="111" height="35" rx="8"/></g>
+<g stroke="#ffda92" stroke-width="2.7" fill="none"><path d="M120 44.5C165 44.5 179 93.5 220 93.5"/><path d="M120 93.5C165 93.5 179 44.5 220 44.5" stroke="#0b3036" stroke-width="8"/><path d="M120 93.5C165 93.5 179 44.5 220 44.5" stroke="#8de4bd"/></g>
+<g font-family="ui-monospace,Consolas,monospace" font-size="15" fill="white" text-anchor="middle">
+<text x="60" y="50">A01 → M01</text><text x="60" y="99">A02 → M02</text><text x="279" y="50">A02 → M01</text><text x="279" y="99">A01 → M02</text>
+</g></svg>
+<figcaption><strong>Two aliases on each side.</strong> In this fictional example, both point to the wrong inbox.</figcaption>
+</figure>
+</header>
+<section class="sheet" aria-labelledby="heading">
+<div class="row"><h2 id="heading">Pair two alias lists</h2><span class="state" id="mode">Fictional example</span></div>
+<p class="hint">Use redacted codes only. Keep real names, email addresses, account IDs and the code key out of this page. The worksheet runs in your browser without uploading your lists.</p>
+<details>
+<summary>How to prepare the two CSVs</summary>
+<p>Use one organization and one agreed cutoff. In the approved list, give each source mailbox a code, assign a unique code to each alias, and enter the intended mailbox code at the destination. In the observed list, use the same alias codes and the actual destination codes. A mailbox may have several aliases.</p>
+<p>Keep the headers shown below. For each code use a letter followed by up to 63 letters, digits, underscores or hyphens. Use consistent capitalization. Keep each alias unique in its list. If you use a spreadsheet, import the code columns as text. If the destination report has no row for an alias, omit it there. If its destination is unknown, leave the second field blank.</p>
+<p>Use up to 5,000 rows per list. For larger migrations, split both lists into the same batches by alias code. Keep group membership, forwarding, delegated access and delivery tests separate.</p>
+</details>
+<noscript><p>JavaScript is off. You can still use the example, CSV formats and cutover guidance. Enable JavaScript to pair lists and download the drafts.</p></noscript>
+<div class="fields">
+<div>
+<label for="approved"><span class="number">01</span> Approved map</label>
+<textarea id="approved" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="sourceHint" wrap="off">mailbox,alias,expected_target
+M01,A01,M01
+M02,A02,M02
+M02,A03,M02
+M04,A04,M09</textarea>
+<p class="meta" id="sourceHint">Source mailbox, alias, approved destination</p>
+</div>
+<div>
+<label for="observed"><span class="number">02</span> Destination export</label>
+<textarea id="observed" autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off" aria-describedby="targetHint" wrap="off">alias,observed_target
+A02,M01
+A01,M02
+A04,M09
+A05,M05</textarea>
+<p class="meta" id="targetHint">Alias, observed destination in any row order</p>
+</div>
+</div>
+<div class="actions" id="controls" hidden>
+<button id="pair" type="button">Pair lists</button>
+<button class="alt" id="clear" type="button">Start with headers</button>
+<button class="alt" id="sample" type="button">Load example</button>
+</div>
+<p id="message" role="status" aria-atomic="true"></p>
+</section>
+<section id="results" class="sheet" aria-labelledby="outhead" hidden>
+<div class="row"><h2 id="outhead" tabindex="-1">Draft worksheet</h2><span class="state" id="scope">Coverage pending</span></div>
+<p class="hint">A pair means the same alias code appears on both lists. Check the destinations independently.</p>
+<dl class="stats">
+<div><dt>Approved</dt><dd id="amount">0</dd></div>
+<div><dt>Paired codes</dt><dd id="pairs">0</dd></div>
+<div><dt>Blank targets</dt><dd id="gaps">0</dd></div>
+<div><dt>Destination only</dt><dd id="extras">0</dd></div>
+</dl>
+<div class="tabs" role="group" aria-label="Rows to display">
+<button class="alt" type="button" data-tab="base" aria-pressed="true">Approved list</button>
+<button class="alt" type="button" data-tab="gaps" aria-pressed="false">Blank targets</button>
+<button class="alt" type="button" data-tab="extra" aria-pressed="false">Destination only</button>
+</div>
+<table aria-label="Alias evidence preview">
+<thead><tr><th scope="col">Alias</th><th scope="col">Source</th><th scope="col">Approved</th><th scope="col">Observed</th><th scope="col">Evidence</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="row" id="pages">
+<span class="hint" aria-live="polite" id="position"></span>
+<div class="actions" id="paging"><button class="alt" id="back" type="button">Previous</button><button class="alt" id="next" type="button">Next</button></div>
+</div>
+<div class="actions">
+<button id="save" type="button">Download draft CSV</button>
+<button id="other" type="button" class="alt">Download destination-only CSV</button>
+</div>
+<p class="meta" id="scopeNote"></p>
+<div class="review">
+<h3>Before you convert the draft</h3>
+<p>In the draft CSV, <code>item</code> holds the alias code. Each row starts with <code>coverage_confirmed</code> set to <code>false</code>. Change it to <code>true</code> only after checking coverage for that alias. An empty target stays unknown. Enter <code>MISSING_ALIAS</code> only if the administrator confirms absence across the complete recipient list.</p>
+<p>Open the reviewed CSV in the <a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter">free converter</a> and enter both report cutoffs. Keep any destination-only list for separate review.</p>
+</div>
+</section>
+<div class="bottom">
+<section class="sheet source" aria-labelledby="before">
+<h2 id="before">Before retiring WorkMail</h2>
+<p>AWS ends support on <a href="https://docs.aws.amazon.com/workmail/latest/APIReference/API_ListAliases.html">March 31, 2027</a>. Capture the records while the source is available.</p>
+<ol>
+<li>Inventory the <a href="https://docs.aws.amazon.com/workmail/latest/APIReference/API_ListUsers.html">users</a>, <a href="https://docs.aws.amazon.com/workmail/latest/APIReference/API_ListGroups.html">groups</a> and <a href="https://docs.aws.amazon.com/workmail/latest/APIReference/API_ListResources.html">resources</a> in scope. Keep primary addresses separate.</li>
+<li>For each entity, follow <a href="https://docs.aws.amazon.com/workmail/latest/APIReference/API_ListAliases.html">ListAliases</a> through the last page. A remaining <code>NextToken</code> means the current list is incomplete.</li>
+<li>Record the <a href="https://docs.aws.amazon.com/workmail/latest/adminguide/mail-export.html">mailbox export window</a>. Reconcile changes during that interval. Ask the owner to test delivery separately.</li>
+</ol>
+</section>
+<section class="sheet" id="pitch" aria-labelledby="checker">
+<h2 id="checker">Check the reviewed evidence</h2>
+<p>The free worksheet pairs codes. The offline Mailbox Evidence Checker compares expected and observed destinations and flags mismatches or missing evidence. It also checks folder counts in a separate batch.</p>
+<p><a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md#review-an-amazon-workmail-cutover">Read a worked cutover example</a></p>
+<a class="buy" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=worksheet&amp;utm_campaign=workmail_alias">Get the offline checker · $39 USD</a>
+<p class="meta">One-time purchase for internal use by one organization. Requires Python 3.11 or later. The sign-off kit already includes the checker.</p>
+<p><a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#client-heading">Migrating mail for clients?</a></p>
+</section>
+</div>
+</main>
+<footer><span>Robert Hampton · Order Reliability Sprint · Built with Codex</span><a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#exchange">Pair Exchange folder reports</a></footer>
+<script>
+"use strict";
+(() => {
+  const by = id => document.getElementById(id);
+  const left = by("approved"), right = by("observed");
+  const sample = [left.defaultValue, right.defaultValue];
+  const headers = sample.map(s => s.split("\n")[0]);
+  const fields = [left, right];
+  const pageSize = 25;
+  const names = ["Approved map","Destination export"];
+  const columns = Array.from(document.querySelectorAll("thead th"), th => th.textContent);
+  const filters = document.querySelectorAll("[data-tab]");
+  let paired, view = "base", start = 0;
+  const example = () => fields.every((field, i) => field.value === sample[i]);
+  const dirty = () => !example() && fields.some((field, i) => field.value.trim() && field.value.trim() !== headers[i]);
+  function message(s, bad = false) {
+    by("message").className = bad ? "bad" : "";
+    by("message").textContent = s;
+  }
+  function invalidate() {
+    paired = null;
+    by("results").hidden = true;
+    by("rows").replaceChildren();
+    by("mode").textContent = example() ? "Fictional example" : "Local draft";
+    fields.forEach(field => field.removeAttribute("aria-invalid"));
+    message("");
+  }
+  function load(exampleWanted) {
+    if (dirty() && !confirm("Replace both lists? Choose Cancel to save your current rows first.")) return;
+    fields.forEach((field, i) => field.value = exampleWanted ? sample[i] : headers[i] + "\n");
+    invalidate();
+    if (exampleWanted) pair(false);
+    else {
+      left.focus();
+      left.setSelectionRange(left.value.length, left.value.length);
+      message("Paste your redacted rows below each header, then choose Pair lists.");
+    }
+  }
+  function parse(text, side, spellings) {
+    const error = (line, reason) => {
+      const problem = new Error(names[side] + (line ? ", line " + line : "") + ". " + reason);
+      problem.side = side;
+      throw problem;
+    };
+    if (text.length > 1050000) error(0,"Use up to 1,050,000 characters in this list.");
+    const lines = text.replace(/^\uFEFF/,"").split(/\r\n?|\n/);
+    const unwrap = s => s.trim().replace(/^"([^"]*)"$/, "$1").trim();
+    const head = headers[side].split(",");
+    const columns = lines[0].split(",").map(unwrap);
+    if (columns.join(",") !== headers[side]) error(1, "Use this header: " + headers[side]);
+    const seen = new Map();
+    for (let k = 1; k < lines.length; ++k) {
+      if (!lines[k].trim()) continue;
+      if (seen.size >= 5000) error(k+1, "Use at most 5,000 rows per list.");
+      const cells = lines[k].split(",").map(unwrap);
+      if (cells.join(",") === headers[side]) error(k+1,"Remove the repeated header row.");
+      if (cells.length !== head.length) error(k+1,"Use " + head.length + " comma-separated fields.");
+      for (let j=0; j<cells.length; j++) {
+        const word = cells[j];
+        if (!word && side === 1 && j === 1) continue;
+        if (!/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(word) || word.toUpperCase() === "MISSING_ALIAS")
+          error(k+1, "Check " + head[j] + ". Use a redacted code. Reserve MISSING_ALIAS for the reviewed worksheet.");
+        if (head[j] === "alias" && seen.has(word)) error(k+1, "This alias code is repeated. Resolve duplicates before pairing.");
+        const key = (head[j].endsWith("_target") ? "destination" : head[j]) + ":" + word.toUpperCase();
+        if (spellings.has(key) && spellings.get(key) !== word) error(k+1, "Check capitalization of " + head[j] + " across the lists.");
+        spellings.set(key,word);
+      }
+      seen.set(side === 0 ? cells[1] : cells[0],cells);
+    }
+    if (side === 0 && !seen.size) error(0,"Provide at least one approved alias.");
+    return seen;
+  }
+  function join(source,destination) {
+    const spellings = new Map();
+    const l = parse(source,0,spellings), r = parse(destination,1,spellings);
+    const base = [], gaps = [], extra = [];
+    let pairs = 0;
+    for (const [alias,[box,,expected]] of l) {
+      const present = r.has(alias);
+      const actual = present ? r.get(alias)[1] : "";
+      if (present) pairs++;
+      const row = [alias,box,expected,actual,actual ? "Both lists" : present ? "Target blank" : "No row supplied"];
+      base.push(row);
+      if (!actual) gaps.push(row);
+    }
+    for (const [alias,[,actual]] of r)
+      if (!l.has(alias)) extra.push([alias,"","",actual,"Destination only"]);
+    return {base, gaps, extra, pairs, sourceText:source, destinationText:destination};
+  }
+  function show() {
+    if (!paired) return;
+    const list = paired[view], end = Math.min(start+pageSize,list.length);
+    filters.forEach(btn => btn.setAttribute("aria-pressed",String(btn.dataset.tab === view)));
+    by("rows").replaceChildren();
+    for (const row of list.slice(start, end)) {
+      const tr = by("rows").insertRow();
+      row.forEach((label,i) => {
+        const cell = tr.insertCell();
+        cell.dataset.label = columns[i];
+        if (i === 4) {
+          const mark = document.createElement("span");
+          mark.textContent = label;
+          if (label !== "Both lists") mark.className = "note";
+          cell.append(mark);
+        } else cell.textContent = label || (i === 3 ? "Unknown" : "—");
+      });
+    }
+    if (list.length === 0) {
+      const cell = by("rows").insertRow().insertCell();
+      cell.colSpan = 5; cell.className = "empty";
+      cell.textContent = view === "extra" ? "Every supplied alias is on the approved list." : "All approved aliases have an observed target.";
+    }
+    const title = {base:"Approved list", gaps:"Blank targets", extra:"Destination only"}[view];
+    by("position").textContent = title + " · " + (list.length ? (start+1) + "–" + end + " of " + list.length : "0 rows");
+    by("paging").hidden = list.length <= pageSize;
+    by("back").disabled = start === 0;
+    by("next").disabled = end === list.length;
+  }
+  function pair(focus) {
+    invalidate();
+    try {
+      paired = join(left.value,right.value);
+    } catch (error) {
+      const field = fields[error.side];
+      if (field) {field.setAttribute("aria-invalid","true");field.focus();}
+      message(field ? error.message : "Pairing stopped. Check both lists before continuing.",true);
+      return;
+    }
+    const {base,pairs,extra,gaps} = paired;
+    by("amount").textContent = base.length;
+    by("pairs").textContent = pairs;
+    by("gaps").textContent = gaps.length;
+    by("extras").textContent = extra.length;
+    by("other").hidden = !extra.length;
+    by("scopeNote").textContent = "The draft includes every approved row in source order, regardless of the filter." + (extra.length ? " Download destination-only rows separately." : "");
+    by("scope").textContent = example() ? "Fictional · coverage pending" : "Coverage pending";
+    by("results").hidden = false;
+    view = "base"; start = 0; show();
+    if (focus) by("outhead").focus();
+  }
+  function save(other) {
+    if (!paired || (other && !paired.extra.length)) return;
+    if (left.value !== paired.sourceText || right.value !== paired.destinationText) {
+      invalidate(); message("The lists changed. Pair them again before downloading.", true); return;
+    }
+    const data = other ?
+      [headers[1], ...paired.extra.map(([alias,,,observed])=>[alias,observed].join(","))] :
+      ["mailbox,item,coverage_confirmed,expected_target,observed_target",
+        ...paired.base.map(([alias,box,expected,observed])=>[box,alias,"false",expected,observed].join(","))];
+    const blob = new Blob([data.join("\r\n") + "\r\n"], {type:"text/csv;charset=utf-8"});
+    const link = document.createElement("a");
+    link.download = (example() ? "example-" : "") + (other ? "destination-only.csv" : "alias-draft.csv");
+    link.href = URL.createObjectURL(blob);
+    document.body.append(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(link.href),5000);
+  }
+  fields.forEach(field => field.addEventListener("input",invalidate));
+  by("pair").onclick = () => pair(true);
+  by("clear").onclick = () => load(false);
+  by("sample").onclick = () => load(true);
+  by("save").onclick = () => save(false);
+  by("other").onclick = () => save(true);
+  filters.forEach(btn => btn.onclick = () => {view = btn.dataset.tab; start = 0; show();});
+  by("back").onclick = () => {start = Math.max(0,start-pageSize);show();};
+  by("next").onclick = () => {if (paired && start+pageSize < paired[view].length) start+=pageSize;show();};
+  by("controls").hidden = false;
+  if (example()) pair(false);
+  else invalidate();
+  window.addEventListener("pageshow",event => {if(event.persisted) invalidate();});
+})();
+</script>
+</body>
+</html>

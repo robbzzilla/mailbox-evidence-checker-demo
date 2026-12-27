@@ -107,6 +107,7 @@
     <nav aria-label="Migration guides">
       <span class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="22" height="16" rx="3"/><path d="m3 7 10 7 10-7"/></svg>Mail migration</span>
       <a href="#exchange">Pair Exchange reports</a>
+      <a href="workmail-alias-worksheet.html">Pair WorkMail aliases</a>
       <a href="#converter">Free CSV converter</a>
       <a href="#aliases">Alias CSV format</a>
       <a href="sharepoint-retry.html">SharePoint retry example</a>
@@ -227,6 +228,7 @@
       </div>
       <details id="aliases">
         <summary>Prepare an alias CSV</summary>
+        <p>Have two lists? <a href="workmail-alias-worksheet.html">Pair approved aliases with observed destinations</a> to prepare this CSV. Review destination-only rows separately.</p>
         <p>Use one row per mailbox and alias. Replace addresses and names with stable codes like M01 and A01. Start each code with a letter and use up to 64 letters, digits, dashes or underscores. Match spelling and case across both reports. Keep the code key private.</p>
         <p><code>mailbox,item,coverage_confirmed,expected_target,observed_target</code></p>
         <p>For example, <code>M01,A01,true,M01,M02</code> records an alias expected at M01 and observed at M02.</p>
@@ -273,7 +275,7 @@
       <h2 id="review-heading">Mailbox Evidence Checker · $39</h2>
       <p>Use the generated JSON with the offline checker to compare folder counts or alias destinations and flag missing evidence. The license covers internal use by one organization.</p>
       <p>The <a href="#sign-off-kit">Mailbox Migration Sign-Off Kit</a> and the <a href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-sharepoint-migration-sign-off-bundle">Mailbox &amp; SharePoint Migration Sign-Off Bundle</a> already include this checker. Choose the standalone purchase if you only need the checker.</p>
-      <p>Moving off Amazon WorkMail? <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md#review-an-amazon-workmail-cutover">See a fictional WorkMail cutover</a> and how the checker distinguishes a stale comparison from a mismatch at the same cutoff.</p>
+      <p>Moving off Amazon WorkMail? <a href="workmail-alias-worksheet.html">Prepare a free alias worksheet</a>. <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md#review-an-amazon-workmail-cutover">See a fictional WorkMail cutover</a> and how the checker distinguishes a stale comparison from a mismatch at the same cutoff.</p>
       <p>The current cutoff-precision release requires Python 3.11 or later. Fourthwall emails a link to download the ZIP after purchase. If your organization needs an invoice or a different delivery method, use the email request below. <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#verify-the-delivered-file">See the expected SHA-256 and how to check your download</a>.</p>
       <p>Missing a Fourthwall download? Check your inbox and spam folder, then <a href="https://order-reliability-sprint-shop.fourthwall.com/contact">contact Fourthwall order support</a> with your order number and product name.</p>
       <div class="actions">
