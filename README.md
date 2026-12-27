@@ -153,3 +153,13 @@ The reviewer confirms the successful status value for their report and checks th
 For teams reviewing both mailboxes and SharePoint, the [$168 Mailbox + SharePoint Migration Sign-Off Bundle](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-sharepoint-migration-sign-off-bundle?utm_source=github&utm_medium=readme&utm_campaign=mailbox-sharepoint-sign-off) includes the Mailbox Migration Sign-Off Kit and the SharePoint Migration Sign-Off tool. Fourthwall emails both ZIPs after purchase.
 
 The Mailbox kit ZIP includes its license file. The SharePoint ZIP contains `index.html`. The [SharePoint product listing](https://order-reliability-sprint-shop.fourthwall.com/products/sharepoint-migration-sign-off) states the one-team internal-use terms.
+
+## Compare two saved file inventories
+
+Two folders each hold seven files totaling 600,592 bytes. One poster changed without changing size. One label list is missing and a different list has appeared. A smaller text file offsets the extra bytes.
+
+[Try the free restore manifest check](https://robbzzilla.github.io/mailbox-evidence-checker-demo/restore-manifest.html). Choose **Prepare files** to download the fictional inventories or see the two `rclone lsjson` commands. You can also [save the single HTML file](https://raw.githubusercontent.com/robbzzilla/mailbox-evidence-checker-demo/main/docs/restore-manifest.html) and open it offline. The page needs JavaScript. No installation, account, mailbox or storage credentials are required.
+
+For real inventories, use matching roots and filters at one recovery point. Confirm complete coverage before treating a one-sided path as a difference. A size-only match stays open for review. Downloads include file paths, so keep them private. A reported checksum agreement says nothing about permissions or whether the application can open the restored files.
+
+The example omits checksums for one file to illustrate a coverage gap. Tests against two local folders with rclone 1.76.1 on Windows and `--hash` found the same four differences. In that run all four unchanged files had comparable checksums. Run `node --test tests/restore-manifest.test.cjs` from the repository root to test the comparison rules using fictional inputs.

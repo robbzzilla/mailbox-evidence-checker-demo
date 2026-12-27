@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<meta name="author" content="Robert Hampton, Order Reliability Sprint">
+<meta name="description" content="Compare two saved rclone lsjson inventories in your browser. Spot missing paths, repeated names, size changes and conflicting checksums, even when totals agree.">
+<title>Restore manifest check · Compare two rclone inventories offline</title>
+<link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/restore-manifest.html">
+<style>
+:root{--ink:#112f35;--mid:#465e60;--line:#d4dfdc;--paper:#fff;--bg:#f3f6f3;--forest:#086451;--coral:#9c3d27;--amber:#795119;--focus:#215cec;--mono:ui-monospace,'Cascadia Mono',Consolas,monospace;--radius:15px}
+*{box-sizing:border-box}html{color-scheme:light;scroll-padding-top:18px}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.5 system-ui,'Segoe UI',sans-serif}
+h1,h2,h3,p,figure,pre,fieldset{margin:0}button,label,input,summary{font:inherit}button,a,summary,input{touch-action:manipulation}
+input{accent-color:var(--forest)}button,summary,.pick{cursor:pointer}button{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);min-height:42px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-weight:650;background:white;padding:9px 14px;line-height:1.25}
+button:hover,.pick:hover{border-color:var(--forest);background:#e5f6ed}button:disabled{opacity:.55;cursor:default}
+a{color:var(--forest);text-decoration-thickness:1px;text-underline-offset:3px}
+:focus-visible,.pick:focus-within{outline:3px solid var(--focus);outline-offset:3px}
+::selection{color:#063328;background:#adf2c1}
+.skip:not(:focus),.sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.skip:focus{position:absolute;top:5px;left:10px;padding:9px;background:white;z-index:8}
+.wrap{max-width:1190px;margin:auto;padding:0 34px}
+.brand{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:710;letter-spacing:-.2px}
+.top{border-bottom:1px solid var(--line);background:white}.top .wrap, .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.top .wrap{min-height:64px;padding-block:11px}.local{display:inline-flex;gap:7px;align-items:center;font-size:13px;font-weight:600;color:var(--forest)}
+svg{height:18px;width:18px;flex:none;display:inline-block;vertical-align:middle}
+.logo{width:32px;height:32px}h1{margin:0;font:normal clamp(34px,4.3vw,52px)/1.11 Georgia,'Times New Roman',serif;letter-spacing:-.045em}
+.lede{padding:29px 0 21px;align-items:flex-end}.lede p{font-size:15px;margin-top:7px;color:var(--mid)}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:4px;padding-inline:8px}
+.tag{font:700 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.085em;color:var(--forest)}
+#sample{color:#694200;background:#ffefd0;padding:4px 9px;border-radius:6px;font-size:12px;font-weight:700;display:inline-block}
+[hidden]{display:none!important}
+.sourcePair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.file{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:18px 22px 15px;display:flex;gap:17px;align-items:center;justify-content:space-between;position:relative}
+.file h2{font-size:19px;line-height:1.4;font-weight:660;margin-top:4px;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.file .tag{display:flex;align-items:center;gap:7px}.file .tag:before{content:"";width:9px;height:9px;display:block;background:#05634d;border-radius:2px}
+.file:last-child .tag{color:#345b81}.file:last-child .tag:before{background:#5984ad;border-radius:50%}
+.info{min-width:0;overflow-wrap:anywhere}.file p{font:13px/1.45 var(--mono);color:var(--mid);margin-top:6px;overflow-wrap:anywhere;white-space:pre-wrap}
+.pick{padding:11px 13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;font-size:14px;line-height:1.25;font-weight:650;border-radius:8px;background:#f6faf7;border:1px dashed #97b2a6}
+.ack{font-size:14px;display:flex;gap:10px;align-items:flex-start;color:#334d4e;padding:15px 1px;cursor:pointer}
+.ack input{flex-shrink:0;margin:1px 0 0;width:19px;height:19px}.ack small{display:block;font-size:13px;color:var(--mid)}
+.notice{font-weight:550;background:#fff;border:1px solid var(--line);border-radius:12px;margin:0 0 18px;padding:18px;overflow-wrap:anywhere}
+.problem{color:#832e1f;border-color:#ebb99d;background:#fff6f0}.results{border:1px solid var(--line);border-radius:var(--radius);background:white;box-shadow:0 3px 9px #263e2c06}
+.status{background:#143d3c;color:white;padding:22px 24px 19px;border-radius:14px 14px 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px 28px;align-items:center}
+.status h2{font-size:clamp(22px,2.6vw,28px);font-weight:620;line-height:1.2;letter-spacing:-.03em}
+.status p{color:#e2f2ea;font-size:14px;max-width:78ch;margin-top:7px}
+.status button{background:#cdffb8;border-color:#cdffb8;color:#103a31}
+.status button:hover{background:#f4ffe9}
+.status button:focus-visible{outline-color:#fff}
+.bar{grid-column:1/-1;display:flex;gap:3px;height:8px;border-radius:3px;overflow:hidden}
+.bar>div{border-radius:2px}.bar .diff{background:#ff986f}.bar .review{background:repeating-linear-gradient(-55deg,#fbd584 0 6px,#dba84b 6px 9px)}.bar .okay{background:#9fdbbb}
+.filters{padding:15px 20px 13px}.filters .actions{gap:5px}
+.filters button{position:relative;padding:9px 12px;min-height:38px;font-size:13px;border-radius:8px;font-variant-numeric:tabular-nums;border-color:transparent;background:#f2f5f3}
+.filters button:hover{border-color:#91a69e}
+.filters button[aria-pressed=true]{color:#fff;background:var(--ink)}
+.filters button span{font:700 13px/1.3 var(--mono);padding:2px 5px;background:#173e3410;border-radius:4px}
+.filters button[aria-pressed=true] span{background:#ffffff25}
+#search{max-width:100%;width:244px;padding:9px 12px;border:1px solid #bbccca;border-radius:8px;font-size:15px;min-height:41px;background:white;color:var(--ink)}
+.table{font-size:14px}.head,.result{display:grid;grid-template-columns:1.6fr 1fr .53fr .53fr 1.73fr;gap:15px;align-items:start;padding:15px 23px}
+.head{padding-block:10px;font-weight:650;font-size:12px;background:#f4f7f5;color:var(--mid);border-block:1px solid var(--line)}.result{border-bottom:1px solid #e2eae6}
+.result:hover{background:#fafcf9}.path{font:13px/1.55 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap;unicode-bidi:isolate}
+.path strong{font-weight:700}.folder{color:var(--mid)}.metric{font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.path small{display:block;color:var(--amber);margin-top:4px;font-size:12px;white-space:normal;direction:ltr}
+.metric small{color:var(--mid);display:block;font-size:11.5px;line-height:1.4;margin-top:3px}
+.state{display:inline-flex;align-items:center;gap:6px;font-size:12px;line-height:1.4;font-weight:700;padding:4px 8px;border-radius:6px}
+.state:before{content:"";width:8px;height:8px;border-radius:2px;background:currentColor;flex-shrink:0}
+.state.diff{color:var(--coral);background:#ffebe2}.state.review{color:var(--amber);background:#fff2d8}.state.review:before{transform:rotate(45deg);border-radius:1px}
+.state.okay{background:#e1f5eb;color:#085840}.state.okay:before{border-radius:50%}
+.why{font-size:13px;color:#354c4e;line-height:1.53;overflow-wrap:anywhere}.foot{padding:13px 22px;font-size:13px;color:var(--mid)}.foot button{min-height:34px}
+#empty{padding:22px;border-bottom:1px solid var(--line)}#caveat{font-size:13px;color:#475c5d;margin:12px 0}
+details{background:white;border:1px solid var(--line);margin:12px 0 0;border-radius:12px;padding:0 19px}
+summary{font-weight:650;padding:16px 0}
+details[open] summary{border-bottom:1px solid var(--line)}
+details :is(p,li){font-size:15px;color:#324d50;max-width:86ch;margin:13px 0}
+details .actions{margin:17px 0}
+details ul,details ol{padding-left:23px}code,pre{font:14px/1.5 var(--mono);overflow-wrap:anywhere}
+pre{background:#eaf2ee;padding:16px;border-radius:10px;white-space:pre-wrap}
+footer{font-size:13px;margin:19px 0 40px;color:var(--mid)}footer p{margin:8px 0}
+@media(max-width:940px){
+.wrap{padding-inline:22px}.file{align-items:flex-start;flex-direction:column;gap:12px}.pick{width:100%}
+.head,.result{grid-template-columns:1.32fr 1fr .6fr .6fr 1.2fr;gap:11px;padding-inline:18px}.status{padding:18px 20px}#search{width:210px}
+}
+@media(max-width:756px){
+.wrap{padding-inline:16px}.top .wrap{min-height:55px}.lede{padding:20px 0 16px;gap:8px}.lede p{font-size:14px}
+.lede .actions{justify-content:space-between;width:100%;gap:6px}.local{font-size:12px}
+.sourcePair{gap:10px}.file{padding:14px}.file h2{font-size:16px}.pick{padding:10px 8px}.pick svg{width:15px}
+.status{grid-template-columns:minmax(0,1fr);gap:14px}.bar{grid-row:2}.status button{width:100%}
+.head{display:none}.filters{padding:14px 15px;gap:9px;border-bottom:1px solid var(--line)}.filters .actions{display:grid;grid-template-columns:1fr 1fr;width:100%}
+#search{width:100%;font-size:16px}.foot{padding:14px 15px}
+.result{grid-template-columns:repeat(2,minmax(0,1fr));padding:15px;gap:8px}
+.result>:is(.path,.why,.outcome){grid-column:1/-1}.outcome{grid-row:1}
+.metric:before{content:attr(data-name);display:block;font-size:12px;font-weight:600;color:var(--mid)}
+.metric small{display:inline;margin-left:5px}
+}
+@media(max-width:510px){
+.local{display:none}.sourcePair{grid-template-columns:1fr}.file{align-items:center;flex-direction:row;gap:7px;padding:12px}
+.file p{font-size:12px}.pick{width:auto;gap:5px;font-size:13px}
+}
+@media(max-width:365px){.pick svg{display:none}.file h2{font-size:15px}.filters button{font-size:12px;padding-inline:7px}.wrap{padding-inline:11px}}
+@media(prefers-reduced-motion:no-preference){button,.pick{transition:background-color .12s}}
+@media(forced-colors:active){.state,.filters button{border:1px solid ButtonText}.filters button[aria-pressed=true]{outline:3px double Highlight}}
+@media print{.actions,.pick,.bar,#report,.filters,.foot,details,footer,.top{display:none}.result{break-inside:avoid}.status,.status p{background:white;color:black}.results{box-shadow:none}.result{font-size:11px}.file{border:0}body{background:white}.wrap{padding:0}.results:after{content:"Printed page shows the current view only. Use the JSON report for all paths."}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to comparison</a>
+<svg aria-hidden="true" style="display:none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="open" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v2M3 7v11a1 1 0 0 0 1 1h14a1 1 0 0 0 1-.8L22 11H6L3 19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M12 3v11m-5-4 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#143d3c"/>
+      <path d="m6 12 11-6 11 6-11 6Z" fill="#c7ffb8"/><path d="m6 17 11 6 11-6M6 22l11 6 11-6" fill="none" stroke="#c7ffb8" stroke-width="2" stroke-linejoin="round"/></svg>Order Reliability Sprint
+  </div>
+  <span class="local"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Local processing · No uploads</span>
+</div></header>
+<main class="wrap" id="main">
+<section class="lede row">
+  <div><h1>Restore manifest check</h1><p>Compare two saved <code>rclone lsjson</code> inventories by relative path. Both stay in this tab.</p></div>
+  <div class="actions">
+    <span id="sample">Fictional example</span>
+    <button id="example" hidden>Load example</button>
+    <button class="mini" id="help">Prepare files</button>
+    <button id="clear">Clear all</button>
+  </div>
+</section>
+<noscript><p class="notice">This offline tool uses JavaScript. Enable it and reload the page to compare local inventories.</p></noscript>
+<div class="sourcePair">
+  <div class="file">
+    <div class="info"><span class="tag">01 / Source</span><h2 id="sCount">Choose a list</h2><p id="sName">Before restore</p></div>
+    <label class="pick" for="sFile"><svg aria-hidden="true"><use href="#open"/></svg>Open JSON<span class="sr"> for the source</span><input id="sFile" class="sr" type="file" accept=".json,application/json"></label>
+  </div>
+  <div class="file">
+    <div class="info"><span class="tag">02 / Restore</span><h2 id="rCount">Choose a list</h2><p id="rName">After restore</p></div>
+    <label class="pick" for="rFile"><svg aria-hidden="true"><use href="#open"/></svg>Open JSON<span class="sr"> for the restored files</span><input id="rFile" class="sr" type="file" accept=".json,application/json"></label>
+  </div>
+</div>
+<label class="ack"><input id="scope" type="checkbox" autocomplete="off"><span>I checked that both lists are complete for the same backup version, relative root and filters.
+  <small>Until checked, one-sided paths stay open for review. Opening a new file clears this confirmation.</small></span></label>
+<p id="notice" class="notice" role="status" hidden></p>
+<section class="results" id="results" aria-labelledby="heading" hidden>
+  <div class="status">
+    <div aria-live="polite" aria-atomic="true"><h2 id="heading"></h2><p id="message"></p></div>
+    <button id="report"><svg aria-hidden="true"><use href="#save"/></svg>Save full report · JSON</button>
+    <div class="bar" aria-hidden="true"><div class="diff"></div><div class="review"></div><div class="okay"></div></div>
+  </div>
+  <div class="row filters">
+    <div class="actions" role="group" aria-label="Filter by finding">
+      <button data-show="all" aria-pressed="true">All paths <span>0</span></button>
+      <button data-show="diff" aria-pressed="false">Differences <span>0</span></button>
+      <button data-show="review" aria-pressed="false">Review <span>0</span></button>
+      <button data-show="okay" aria-pressed="false">Agree <span>0</span></button>
+    </div>
+    <input type="search" id="search" placeholder="Find a path" aria-label="Search paths" spellcheck="false" autocomplete="off">
+  </div>
+  <div class="table" role="table" aria-label="File comparison. Sizes are in bytes.">
+    <div class="head" role="row"><span role="columnheader">Relative path</span><span role="columnheader">Finding</span><span role="columnheader">Source (B)</span><span role="columnheader">Restore (B)</span><span role="columnheader">Evidence</span></div>
+    <div id="lines" role="rowgroup"></div>
+  </div>
+  <p id="empty" hidden>No paths match this view.</p>
+  <div class="row foot">
+    <span id="range" role="status"></span>
+    <div id="pages" class="actions"><button id="previous">Previous</button><button id="next">Next</button></div>
+  </div>
+</section>
+<p id="caveat">Reports contain relative paths and item numbers. Save them only where this information belongs.</p>
+<details id="prepare">
+  <summary>Prepare the two inventories</summary>
+  <p>Use saved lists for a single recovery point. For a rehearsal, capture a stable source first, then list its independently restored copy. Keep the same relative root, filters and file naming rules. If you only have two live locations, <a href="https://rclone.org/commands/rclone_check/" rel="noreferrer">rclone check</a> can compare them directly.</p>
+  <ol>
+    <li>Run one read-only listing for each folder you control. Change the sample paths to point at the matching roots. Save the output <strong>outside</strong> those folders, using new filenames each time.
+    <pre>rclone lsjson "source-folder" -R --files-only --hash &gt; before.json
+rclone lsjson "restored-folder" -R --files-only --hash &gt; after.json</pre></li>
+    <li>Confirm both commands finished successfully and review any errors. Check time, permissions, exclusions and snapshot consistency before confirming coverage. Checksum support varies. Hashing may read every file. Remote accounts can charge for reads.</li>
+    <li>Choose each local JSON file above. Save as UTF-8, or as UTF-16 with a byte order mark. For Windows redirection, use Command Prompt or <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_redirection#redirecting-output-from-native-commands" rel="noreferrer">PowerShell 7.4 or newer</a> to preserve file names. Check a path with accents before you rely on either list. Each list can contain up to 20,000 files and 12 MiB. For a larger restore, compare matching subfolders separately.</li>
+  </ol>
+  <p>Each file needs <code>Path</code>, <code>IsDir</code> set to <code>false</code> and a whole-byte <code>Size</code>. Use <code>-1</code> for unknown sizes. <code>Hashes</code> is optional. Paths use forward slashes and are case-sensitive. The tool keeps Unicode spellings distinct. For unusual spaces or invisible formatting, the second line shows the affected characters as Unicode values. Use redacted inventories when demonstrating the tool.</p>
+  <p><a href="https://rclone.org/commands/rclone_lsjson/" rel="noreferrer">Read the official lsjson documentation</a>. These fictional inputs are available for a dry run.</p>
+  <div class="actions"><button id="before"><svg aria-hidden="true"><use href="#save"/></svg>Source example</button><button id="after"><svg aria-hidden="true"><use href="#save"/></svg>Restore example</button></div>
+</details>
+<details>
+  <summary>What the findings mean</summary>
+  <p>Each exact path gets one decision. Item numbers start at one in each input array. A repeated path goes to review even if repeated rows agree. A path on only one side is a difference only after you confirm scope. An unlisted path can also result from the wrong export or filter.</p>
+  <p>For paired files, any reported size difference or conflicting common checksum is a difference. If the sizes are unknown or no supported checksum is shared, inspect the files. Agreement requires equal known sizes and at least one shared checksum with no conflict. A match describes only the supplied evidence. Check file contents, permissions, version history and restore usability separately.</p>
+  <p>Supported hexadecimal checksum fields include SHA-256, SHA-512, SHA-1, MD5, BLAKE3, CRC32, CRC32C, DropboxHash, HiDriveHash, MailruHash, QuickXorHash, Whirlpool, XXH3 and XXH128. Empty values and other algorithms provide no evidence. Timestamps and remote identifiers do not affect a finding. This tool does not authenticate files or verify the trustworthiness of either inventory.</p>
+  <p>Full JSON includes all paths in the comparison even when you filter. Source and restore arrays hold pairs of item number and bytes. An empty array means no row, and a null byte count means unknown. The report omits digest values, unrelated input fields and your local filenames. Clear all removes the current inputs from the view. Downloaded files remain on your device.</p>
+</details>
+<footer><p>Need a written review of a restore rehearsal? <a href="mailto:orderreliabilitysprint@gmail.com?subject=Restore%20inventory%20review">Ask Robert about scope</a>. Start with file counts and your deadline. Keep filenames and customer data private.</p>
+<p>Checking SharePoint records instead? <a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-retry.html">Work through a fictional retry log</a>.</p>
+<p>Order Reliability Sprint · Independent utility · Version 1.0 · No affiliation with rclone</p></footer>
+</main>
+<script id="compare-code">
+'use strict';
+/*
+  Exact relative paths. No directory traversal, storage, network requests or guessing of missing sizes.
+  Input is an lsjson array. Only these explicit algorithm names and aliases are compared.
+*/
+const LIMIT = 20000, MAX_BYTES = 12*1024*1024;
+const algorithms = new Map([
+  ['md5',32],['sha1',40],['sha256',64],['sha512',128],['crc32',8],['crc32c',8],['blake3',64],
+  ['whirlpool',128],['xxh3',16],['xxh128',32],['dropbox',64],
+  ['hidrive',40],['mailru',40],['quickxor',40]
+]);
+const descriptions = {
+  ambiguous: 'Repeated path',
+  missing: 'Source only',
+  extra: 'Restore only',
+  size: 'Size changed',
+  digest: 'Checksum changed',
+  incomplete: 'Scope open',
+  unknown: 'Unknown size',
+  weak: 'Size only',
+  match: 'Checksums agree'
+};
+const priority=Object.keys(descriptions);
+const isObject = v => v!==null && typeof v==='object' && !Array.isArray(v);
+const own = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
+const issue = message => {throw new Error(message)};
+const requireThat = (ok,message) => { if (!ok) issue(message) };
+function decode(bytes){
+  requireThat(bytes.byteLength>0 && bytes.byteLength<=MAX_BYTES, 'Choose a nonempty inventory up to 12 MiB.');
+  let fmt='utf-8';
+  const a=new Uint8Array(bytes,0,Math.min(2,bytes.byteLength));
+  if(a[0]===255&&a[1]===254) fmt='utf-16le';
+  if(a[0]===254&&a[1]===255) fmt='utf-16be';
+  try {return new TextDecoder(fmt,{fatal:true}).decode(bytes)}
+  catch {issue('Save JSON in UTF-8, or UTF-16 with a byte order mark.')}
+}
+// JSON.parse accepts repeated object names and rounds large numeric literals.
+// Follow the syntax check with a lexical pass to reject both kinds of ambiguity.
+function checkTokens(src){
+  const stack=[];
+  const tokens=/"(?:[^"\\]|\\.)*"|[{}\[\]]|-?\d+(?:\.\d+)?(?:[Ee][+-]?\d+)?/g;
+  for(const m of src.matchAll(tokens)){
+    const t=m[0];
+    if(t==='{'||t==='['){
+      requireThat(stack.length<12,'Use a flat file inventory. This document is nested too deeply.');
+      stack.push(t==='{'?new Set():null);
+    } else if(t==='}'||t===']') stack.pop();
+    else if(t.startsWith('"')){
+      let i=m.index+t.length;
+      while(/[\t\n\r ]/.test(src.charAt(i)))i++;
+      if(src[i]!==':') continue;
+      const key=JSON.parse(t), keys=stack[stack.length-1];
+      requireThat(!keys.has(key),'The same JSON field appears twice in one object. Regenerate the list.');
+      keys.add(key);
+    } else requireThat(/^(?:0|[1-9][0-9]*|-1)$/.test(t) && Number.isSafeInteger(Number(t)),
+      'Use whole-number fields from -1 through 9007199254740991. Avoid decimals and exponents.');
+  }
+}
+function readList(src){
+  let rows;
+  try {rows=JSON.parse(src)} catch { issue('Choose a valid rclone lsjson array, with no log lines or trailing commas.'); }
+  requireThat(Array.isArray(rows),'Use an array of files. Omit --stat.');
+  requireThat(rows.length<=LIMIT,'Split both lists into matching batches of up to 20,000 files each.');
+  checkTokens(src);
+  const files=new Map();
+  let total=0n, unknown=0, ignored=0;
+  for(let j=0;j<rows.length;j++){
+    const item=rows[j], at='Item '+(j+1)+'. ';
+    requireThat(isObject(item)&&own(item,'IsDir')&&item.IsDir===false&&item.IsBucket!==true,
+      at+'List files with --files-only. Every file needs IsDir set to false.');
+    const p=item.Path, n=item.Size;
+    requireThat(typeof p==='string' && p.length>0 && p.length<=4096 && !/^[a-z]:[\\/]/i.test(p)
+      && !p.split('/').some(x=>x===''||x==='.'||x==='..')
+      && !/[\u0000-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\uFFFD\ud800-\udfff\\]/u.test(p),
+      at+'Use a relative Path with / separators, no control characters or dot segments, and at most 4,096 characters.');
+    requireThat(Number.isSafeInteger(n)&&n>=-1,at+'Size must be whole bytes, or -1 if unknown.');
+    if(n<0) unknown++; else total+=BigInt(n);
+    const hashes=new Map();
+    if(own(item,'Hashes')){
+      requireThat(isObject(item.Hashes),at+'Hashes must be a JSON object or absent.');
+      for(const [raw,value] of Object.entries(item.Hashes)){
+        const label=raw.toLowerCase().replace(/^sha-(1|256|512)$/,'sha$1')
+          .replace(/^crc-(32c?)$/,'crc$1').replace(/^(dropbox|hidrive|mailru|quickxor)hash$/,'$1');
+        if(!algorithms.has(label)){ ignored++;continue }
+        requireThat(!hashes.has(label),at+'This checksum type has multiple names. Keep one value.');
+        requireThat(typeof value==='string' && (value===''||(value.length===algorithms.get(label)&&/^[a-f0-9]+$/i.test(value))),
+          at+'Invalid '+label+' checksum. Supply a hex value or omit it.');
+        hashes.set(label,value.toLowerCase());
+      }
+    }
+    if(!files.has(p))files.set(p,[]);
+    files.get(p).push({i:j+1,n,hashes});
+  }
+  return {count:rows.length, files, unknown, total:unknown?null:String(total), ignored};
+}
+function classify(left,right,complete){
+  if(left.length>1||right.length>1)return ['ambiguous','Check every row at this path before selecting a version.'];
+  if(!left.length||!right.length){
+    if(!complete)return ['incomplete',(!left.length?'Only in the restore list.':'Only in the source list.')+' Confirm both lists cover the same snapshot and scope.'];
+    return !left.length?['extra','No source row at this path. Check whether the file belongs here.']:
+      ['missing','No restore row at this path. Recheck the export and recovery log.'];
+  }
+  const a=left[0], b=right[0];
+  const common=[...a.hashes.keys()].filter(k=>a.hashes.get(k)&&b.hashes.get(k)).sort();
+  const diff=common.filter(k=>a.hashes.get(k)!==b.hashes.get(k));
+  const keyList=l=>l.map(k=>k.toUpperCase()).join(', ');
+  const changed=a.n>=0 && b.n>=0 && a.n!==b.n;
+  if(changed) return ['size','Different byte counts.'+(diff.length?' Also differs in '+keyList(diff)+'.':'')];
+  if(diff.length)return ['digest','Different values for '+keyList(diff)+'. Verify the restored file.'];
+  if(a.n<0 || b.n<0)return ['unknown','At least one Size is -1. Confirm file sizes independently.'];
+  if(!common.length)return ['weak','Same byte count. No shared supported checksum to compare.'];
+  return ['match','Same bytes by count. Reported '+keyList(common)+' values agree.'];
+}
+function compare(source,restored,complete=false){
+  const items=[], counts=Object.fromEntries(priority.map(k=>[k,0]));
+  for(const path of new Set([...source.files.keys(),...restored.files.keys()])){
+    const a=source.files.get(path)||[], b=restored.files.get(path)||[];
+    const [code,reason]=classify(a,b,complete===true);
+    counts[code]++;
+    const indexes=rows=>rows.map(({i,n})=>[i,n<0?null:n]);
+    items.push({path,code,reason,source:indexes(a),restore:indexes(b)});
+  }
+  items.sort((a,b)=>priority.indexOf(a.code)-priority.indexOf(b.code)||(a.path<b.path?-1:a.path>b.path?1:0));
+  const metrics=({count,total,unknown,ignored})=>({rows:count,bytes:total,unknownSizes:unknown,unsupportedChecksums:ignored});
+  return {schema:'restore-manifest-check/1',complete:complete===true,
+    source:metrics(source),restore:metrics(restored),paths:items.length,counts,items};
+}
+
+</script>
+<script id="interaction">
+'use strict';
+const fiction={"s":[{"Path":"Exhibit A/floor plan.pdf","Size":65536,"IsDir":false,"Hashes":{"sha256":"fbd7cceab2e0f5696b4628188d3d6e4ec3f4222c02638db114d8611cb3b7f2c3"}},{"Path":"Exhibit A/labels.csv","Size":7168,"IsDir":false,"Hashes":{"sha256":"6843c1f6576de1ada8cc54bd581b3269cefd12ffc33038adae364584a16e8a1c"}},{"Path":"Exhibit B/labels.csv","Size":3072,"IsDir":false,"Hashes":{"sha256":"65e412792ceef5f6a2d4fc2ae237917575d38412290dc694c2890c6857a541bb"}},{"Path":"Exhibit B/opening.txt","Size":180,"IsDir":false,"Hashes":{"sha256":"782957eb0856e3a5af43dbf9c992f4c3a2728ad970f671fbc34a76c0c6dc0b69"}},{"Path":"Studio/poster.png","Size":524288,"IsDir":false,"Hashes":{"sha256":"f679f6bede8350525395f5d9e1a37c3b1586e33cf35ec5c9404b2c32b7ded1e1"}},{"Path":"Studio/notes.txt","Size":348,"IsDir":false},{"Path":"Studio/empty.list","Size":0,"IsDir":false,"Hashes":{"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}}],"r":[{"Path":"Studio/empty.list","Size":0,"IsDir":false,"Hashes":{"sha256":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"}},{"Path":"Studio/notes.txt","Size":348,"IsDir":false},{"Path":"Studio/poster.png","Size":524288,"IsDir":false,"Hashes":{"sha256":"1fc15a7fa5716499f176527299306aedc7f7ee9c523932efb6da89e71886726d"}},{"Path":"Exhibit B/opening.txt","Size":120,"IsDir":false,"Hashes":{"sha256":"96a7c72dd059118dbff67391b9e719c6ea49d8985fbc1641fee363dcdee0f7e6"}},{"Path":"Archive/labels.csv","Size":3132,"IsDir":false,"Hashes":{"sha256":"9429979158681a3a0804efbee0b047da5842933c202321e802e92f95e8bf648f"}},{"Path":"Exhibit A/labels.csv","Size":7168,"IsDir":false,"Hashes":{"sha256":"6843c1f6576de1ada8cc54bd581b3269cefd12ffc33038adae364584a16e8a1c"}},{"Path":"Exhibit A/floor plan.pdf","Size":65536,"IsDir":false,"Hashes":{"sha256":"fbd7cceab2e0f5696b4628188d3d6e4ec3f4222c02638db114d8611cb3b7f2c3"}}]};
+const $=id=>document.getElementById(id);
+const all=sel=>Array.from(document.querySelectorAll(sel));
+const fmt=n=>BigInt(n).toLocaleString('en-US');
+const plural=(n,a,b=a+'s')=>fmt(n)+' '+(n===1?a:b);
+const listBox={s:null,r:null}, generation={s:0,r:0};
+const role={s:'Source',r:'Restore'};
+const collapse={extra:'diff',missing:'diff',digest:'diff',size:'diff',ambiguous:'review',
+  weak:'review',incomplete:'review',unknown:'review',match:'okay'};
+const pageSize=40;
+let isSample=false,data=null,mode='all',page=0;
+function visibleRows(){
+  const needle=$('search').value.toLowerCase();
+  return data.items.filter(r=>(mode==='all'||collapse[r.code]===mode)&&r.path.toLowerCase().includes(needle));
+}
+function el(tag,cls='',content,roleName){
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(content!==undefined)n.textContent=content;
+  if(roleName)n.setAttribute('role',roleName);
+  return n;
+}
+function cell(cls){return el('div',cls,undefined,'cell')}
+function showMetric(rows,side){
+  const n=cell('metric'); n.dataset.name=side+' (B)';
+  const val=rows.length===0?'Absent':rows.length>1?plural(rows.length,'row'):rows[0][1]===null?'Unknown':fmt(rows[0][1]);
+  n.append(el('span','sr',side+' in bytes '),document.createTextNode(val));
+  if(rows.length)n.append(el('small','', (rows.length>1?'Items ':'Item ')+rows.slice(0,3).map(r=>r[0]).join(', ')+(rows.length>3?'…':'')));
+  return n;
+}
+function updateRows(){
+  if(!data)return;
+  const filtered=visibleRows(),start=page*pageSize, end=Math.min(start+pageSize,filtered.length);
+  $('lines').replaceChildren();
+  for(const item of filtered.slice(start,end)){
+    const tr=el('div','result',undefined,'row');
+    const path=cell('path'), j=item.path.lastIndexOf('/')+1, bdi=el('bdi');
+    bdi.append(el('span','folder',item.path.slice(0,j)),el('strong','',item.path.slice(j)));
+    path.append(bdi);
+    if(/(?:^|\/) | (?:$|\/| )|[^\S ]|\p{Cf}/u.test(item.path)){
+      const visible=item.path.replace(/[\s\p{Cf}]/gu,ch=>'[U+'+ch.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')+']');
+      path.append(el('small','',visible));
+    }
+    const decision=cell('outcome');
+    decision.append(el('span','state '+collapse[item.code],descriptions[item.code]));
+    const why=cell('why'); why.textContent=item.reason;
+    tr.append(path,decision,showMetric(item.source,'Source'),showMetric(item.restore,'Restore'),why);
+    $('lines').append(tr);
+  }
+  $('empty').hidden=filtered.length!==0;
+  $('empty').textContent=data.paths?'No paths match this view.':'Both inventories are empty. No file evidence to compare.';
+  $('range').textContent=filtered.length?fmt(start+1)+'–'+fmt(end)+' of '+plural(filtered.length,'path'):'0 paths';
+  $('pages').hidden=filtered.length<=pageSize;
+  $('previous').disabled=page===0;
+  $('next').disabled=end===filtered.length;
+  for(const b of all('[data-show]'))b.setAttribute('aria-pressed',String(b.dataset.show===mode));
+}
+function resetResults(){
+  data=null; mode='all'; page=0;
+  $('search').value=''; $('lines').replaceChildren();
+  $('results').hidden=true;$('report').disabled=true;
+  $('heading').textContent=''; $('message').textContent='';
+  $('range').textContent='';
+}
+function render(){
+  resetResults();
+  $('sample').hidden=!isSample;
+  $('example').hidden=isSample;
+  const notes=[];
+  for(const key of ['s','r']){
+    const entry=listBox[key], list=entry?.list;
+    $(key+'Name').textContent=entry?.name||(key==='s'?'Before restore':'After restore');
+    $(key+'Count').textContent=list?plural(list.count,'file')+' · '+(list.unknown?'Size unknown':fmt(list.total)+' B'):
+      entry?.pending?'Reading…':entry?.error?'Could not load':'Choose a list';
+    if(entry?.error)notes.push(role[key]+'. '+entry.error);
+  }
+  const a=listBox.s?.list,b=listBox.r?.list;
+  const canCompare=Boolean(a&&b);
+  $('scope').disabled=!canCompare;
+  $('notice').hidden=canCompare;
+  $('notice').classList.toggle('problem',!!notes.length);
+  $('notice').textContent=canCompare?'':notes.join(' ')||'Open both lists to compare. The example is cleared when you choose your first file.';
+  if(!canCompare)return;
+  data=compare(a,b,$('scope').checked);
+  data.fictionalExample=isSample;
+  data.identicalInput=listBox.s.text===listBox.r.text;
+  data.rowFormat='[array item number starting at 1, bytes or null if unknown]';
+  data.scopeNote=data.complete?'Scope confirmed by user or preset for fictional example.':'List completeness and common scope are unverified.';
+  data.limits='Comparison of supplied metadata only. Omits directory entries, permissions and file contents. A reported match does not certify a successful restore.';
+  const counts={all:data.paths,diff:0,review:0,okay:0};
+  for(const [code,n] of Object.entries(data.counts))counts[collapse[code]]+=n;
+  for(const btn of all('[data-show]'))btn.querySelector('span').textContent=fmt(counts[btn.dataset.show]);
+  for(const k of ['diff','review','okay']){
+    const group=document.querySelector('.bar .'+k);
+    group.hidden=counts[k]===0;group.style.flex=String(counts[k])+' 1 0%';
+  }
+  document.querySelector('.bar').hidden=!data.paths;
+  $('heading').textContent=!counts.all?'No files listed':counts.diff?plural(counts.diff,'difference')+' across '+plural(counts.all,'path'):
+    counts.review?plural(counts.review,'path')+(counts.review===1?' needs':' need')+' review':
+    'Reported checksums agree for '+plural(counts.all,'path');
+  const parts=[];
+  if(a.total!==null && a.count>0 && a.count===b.count && a.total===b.total && counts.diff)parts.push('The same file count and byte total hide changes.');
+  if(counts.review)parts.push(plural(counts.review,'path')+(counts.review===1?' needs':' need')+' review.');
+  if(!data.complete)parts.push('Scope is unconfirmed.');
+  if(data.identicalInput&&data.paths)parts.push('The inputs are identical. Check that you captured two independent lists.');
+  if(a.ignored+b.ignored>0)parts.push(plural(a.ignored+b.ignored,'unsupported checksum field')+' ignored.');
+  if(!parts.length)parts.push(data.paths?'These results describe the saved metadata. Test the recovered files separately.':'Check that both inventories cover the intended folders.');
+  $('message').textContent=parts.join(' ');
+  $('report').disabled=false;
+  $('results').hidden=false;
+  updateRows();
+}
+function clearInputs(){
+  for(const side of ['s','r']){
+    ++generation[side]; listBox[side]=null; $(side+'File').value='';
+  }
+  isSample=false; $('scope').checked=false;
+}
+function example(){
+  clearInputs();isSample=true;
+  for(const side of ['s','r']){
+    const text=JSON.stringify(fiction[side]);
+    listBox[side]={name:side==='s'?'gallery-before.json':'gallery-after.json',text,list:readList(text)};
+  }
+  $('scope').checked=true; render();
+}
+async function openList(side,file){
+  if(!file)return;
+  if(isSample)clearInputs();
+  const turn=++generation[side],name=file.name;
+  $('scope').checked=false;
+  listBox[side]={pending:true,name};render();
+  try{
+    requireThat(file.size<=MAX_BYTES,'File exceeds the 12 MiB limit. Split by matching subfolders.');
+    let bytes;
+    try{bytes=await file.arrayBuffer()}catch{issue('The file could not be read. Choose it again.')}
+    if(generation[side]!==turn)return;
+    const text=decode(bytes);listBox[side]={name,text,list:readList(text)};
+  }catch(e){if(generation[side]!==turn)return;listBox[side]={name,error:e.message};}
+  render();
+}
+function saveJSON(name,obj){
+  const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)+'\n'],{type:'application/json'}));
+  const a=el('a');a.href=url; a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+for(const key of ['s','r']) $(key+'File').onchange=e=>{
+  const f=e.target.files[0];e.target.value='';openList(key,f);
+};
+$('example').onclick=()=>{example();$('clear').focus()};
+$('clear').onclick=()=>{clearInputs();render();$('sFile').focus()};
+$('before').onclick=()=>saveJSON('gallery-before.json',fiction.s);
+$('after').onclick=()=>saveJSON('gallery-after.json',fiction.r);
+$('help').onclick=()=>{ $('prepare').open=true;$('prepare').querySelector('summary').focus();$('prepare').scrollIntoView() };
+$('scope').onchange=render;
+$('report').onclick=()=>{if(data)saveJSON(isSample?'restore-example-report.json':'restore-manifest-report.json',data)};
+$('search').oninput=()=>{page=0;updateRows()};
+$('previous').onclick=()=>{page--;updateRows();$('search').focus();$('results').scrollIntoView()};
+$('next').onclick=()=>{page++;updateRows();$('search').focus();$('results').scrollIntoView()};
+for(const btn of all('[data-show]'))btn.onclick=()=>{mode=btn.dataset.show;page=0;updateRows()};
+window.addEventListener('pageshow',e=>{if(e.persisted){clearInputs();render()}});
+example();
+</script>
+</body>
+</html>
