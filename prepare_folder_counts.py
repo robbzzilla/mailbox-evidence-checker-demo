@@ -49,6 +49,26 @@ def read_checks(path):
     return checks
 
 
+# Check the written components before datetime can normalize them.
+# The parser still checks the calendar date and consistency of separators.
+_CLOCK = r"(?:[01]\d|2[0-3])(?::?[0-5]\d(?::?[0-5]\d(?:[.,]\d+)?)?)?"
+_STAMP = re.compile(rf".+[Tt ]{_CLOCK}(?P<zone>Z|[+-]{_CLOCK})", re.ASCII)
+
+
+def checked_instant(value):
+    stamp = _STAMP.fullmatch(value) if isinstance(value, str) else None
+    if stamp is None:
+        raise ValueError("Use a timestamp like 2026-11-11T18:00:00Z or 2026-11-11T12:00:00-06:00.")
+    if re.search(r"[.,][0-9]{6}[0-9]*[1-9]", value):
+        raise ValueError("Use a cutoff exact to microseconds or 'unknown'.")
+    instant = datetime.fromisoformat(value)
+    # Reject subsecond-only offsets consistently across Python versions.
+    subsecond_only = re.fullmatch(r"[+-]00:?00:?00[.,]0*[1-9][0-9]*", stamp["zone"])
+    if instant.utcoffset() is None or subsecond_only:
+        raise ValueError("Supply the verified instant in UTC or with a whole-minute offset.")
+    return instant
+
+
 def cutoff(value):
     """Keep the checker's precision without rounding an instant.
 
@@ -63,10 +83,7 @@ def cutoff(value):
     """
     if value == "unknown":
         return None
-    if datetime.fromisoformat(value).utcoffset() is None:
-        raise ValueError("Cutoffs need a time and timezone offset.")
-    if re.search(r"[.,][0-9]{6}[0-9]*[1-9]", value):
-        raise ValueError("Use a cutoff exact to microseconds or 'unknown'.")
+    checked_instant(value)
     return value
 
 
