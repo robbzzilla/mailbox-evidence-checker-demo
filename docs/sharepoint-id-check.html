@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>SharePoint destination ID check | Find shared IDs in SPMT ItemReport.csv</title>
+<meta name="description" content="Find different source files that share a destination item ID in one SharePoint Migration Tool round. Free local CSV check with a fictional example and a path-free review index.">
+<link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-id-check.html">
+<meta property="og:title" content="SharePoint destination ID check">
+<meta property="og:description" content="Two files can show Success and share an item ID. Check one SPMT report locally and export just the record numbers and review flags.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-id-check.html">
+<meta property="og:image" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/previews/sharepoint-id-check.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Two fictional Forecast.xlsx records in Library A share destination item ID 310.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{--ink:#102e39;--dim:#4b636c;--edge:#d3e1e1;--muted:#f0f6f5;--teal:#006859;--strong:#064e48;--paper:#fff;--gold:#85501a;--butter:#fff1ce;--mono:ui-monospace,Consolas,'Liberation Mono',monospace;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f7;color:var(--ink);font:16px/1.5 'Segoe UI',system-ui,sans-serif;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+a{color:var(--teal);font-weight:650;text-underline-offset:.21em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px;color:#003e37}
+:focus-visible{outline:3px solid #0971c7;outline-offset:4px}
+.skip,.sr{position:absolute;width:1px;height:1px;clip-path:inset(100%);white-space:nowrap;overflow:hidden}
+.skip:focus{position:fixed;clip-path:none;z-index:2;background:white;padding:12px;left:16px;top:10px;width:auto;height:auto}
+h1,h2,p,figure{margin:0}
+h1,h2{letter-spacing:-.037em;text-wrap:balance}
+h2{font-size:1.36rem;line-height:1.24}
+.wrap{max-width:1124px;width:92%;margin:auto}
+header{border-bottom:1px solid var(--edge);background:#fff}
+.nav,.mark,.local,.shelf,.actions,.meta,.controls,.result,.endbar,footer,figcaption,.filters,#pages,.morelink{display:flex;align-items:center;gap:12px}
+.nav,.shelf,.result,.controls,.endbar,footer,figcaption,.morelink{justify-content:space-between}
+.nav{min-height:62px}
+.nav a{text-decoration:none}
+.nav a:hover{text-decoration:underline}
+.mark{color:var(--ink);letter-spacing:-.03em;font-weight:720;font-size:1.07rem;gap:10px}
+.secondary{font-size:.88rem}
+.lead{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:7%;padding:clamp(32px,4vw,54px) 1%}
+.kicker,figcaption,.token span,.dest span,.meta strong{font:700 .735rem/1.42 var(--mono);letter-spacing:.085em;text-transform:uppercase;color:var(--teal)}
+h1{font-size:clamp(2.4rem,4.5vw,3.95rem);line-height:1.02;letter-spacing:-.052em;margin:12px 0 16px}
+.headline p{font-size:1.065rem;max-width:54ch;color:var(--dim)}
+figure{position:relative;isolation:isolate;overflow:hidden;background:#103944;color:#fff;border-radius:18px;padding:21px 26px 26px;box-shadow:inset 0 -4px 0 #0b293336}
+figure:before{content:'';position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#a6dfce26 .9px,transparent 1px);background-size:15px 15px}
+figcaption{color:#aef3d7;font-weight:600;font-size:.73rem}
+figcaption span{color:#dfefee;text-transform:none;letter-spacing:0;font-size:.77rem}
+.flow{display:grid;grid-template-columns:1.55fr 1fr 1fr;align-items:center;margin-top:20px}
+.left{display:grid;gap:10px}
+.token,.dest{border-radius:9px;padding:9px 15px}
+.token{line-height:1.2;font-weight:650;letter-spacing:-.025em;font-size:.9rem;background:#1b4a55;border:1px solid #528089}
+.flow span{display:block;font-size:.69rem;letter-spacing:.03em}
+.token span{color:#9ce8da;margin-bottom:2px}
+.flow svg{width:100%;height:100%;overflow:visible}
+.flow path{fill:none;stroke:#98decc;stroke-width:2;vector-effect:non-scaling-stroke}
+.dest{text-align:center;background:#ffd990;color:#522e14;padding:14px 5px}
+.dest span{color:#674219}
+.dest b{font:700 1.9rem/1.14 var(--mono);letter-spacing:-.05em}
+.desk{border:1px solid #cddcda;border-radius:18px;background:white;box-shadow:0 10px 35px #133e4110;scroll-margin-top:14px;--pad:clamp(16px,2.6vw,31px)}
+.shelf{padding:21px var(--pad) 11px;flex-wrap:wrap}
+.local{margin-top:4px;color:var(--teal);gap:6px;font-size:.86rem}
+.actions{gap:8px;flex-wrap:wrap}
+button{background:white;border:1px solid #a8bebb;padding:9px 15px;min-height:42px;font:650 .895rem/1.25 'Segoe UI',system-ui,sans-serif;color:var(--ink);cursor:pointer;border-radius:8px}
+button:hover:enabled{background:#e3efec;border-color:var(--teal)}
+button:disabled{opacity:.54;cursor:default}
+.primary{background:var(--teal);border-color:var(--teal);color:white}
+.primary:hover:enabled{background:var(--strong);border-color:var(--strong)}
+.plain{border-color:transparent;color:var(--dim)}
+details{font-size:.91rem}
+summary{cursor:pointer;color:var(--teal);font-weight:620;line-height:1.4;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#8eb9b1}
+summary:hover{text-decoration-color:currentColor}
+#help{padding:3px var(--pad) 16px}
+.terms{max-width:92ch;margin:14px 0}
+.terms p,.guide p{margin:11px 0;color:var(--dim)}
+#columns{display:block;overflow-wrap:anywhere;padding:13px 14px;border-radius:7px;background:var(--muted);font:500 .87rem/1.55 var(--mono)}
+#notice:not(:empty){padding:24px var(--pad);color:var(--ink);border-top:1px solid var(--edge)}
+#notice.error{background:#fff1e8;color:#8d300d;border-radius:0 0 18px 18px}
+.meta{border-top:1px solid var(--edge);background:#f2f7f6;color:var(--dim);gap:6px 14px;padding:11px var(--pad);flex-wrap:wrap;font-size:.85rem;overflow-wrap:anywhere}
+.meta strong{font-size:.72rem}
+.result{padding:20px var(--pad);flex-wrap:wrap}
+.result>div{flex:1 1 350px}
+#answer{display:block;font-size:1.16rem;letter-spacing:-.021em}
+#how,#range,.endbar p,.fine{font-size:.855rem;color:var(--dim)}
+#how{margin-top:4px;max-width:78ch}
+#save span{margin-left:.32em}
+.controls{padding:0 var(--pad) 14px;flex-wrap:wrap}
+.filters{gap:5px;flex-wrap:wrap}
+.filters button{background:#f0f4f4;color:var(--dim);border-color:transparent;padding:8px 12px;font-size:.86rem;min-height:37px}
+.filters b{font:600 .82rem var(--mono);margin-left:3px}
+.filters [aria-pressed=true]{background:#123c47;color:#fff}
+.filters [aria-pressed=true]:hover:enabled{color:#fff;background:#215462}
+table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:.9rem;text-align:left}
+th,td{padding:13px 10px;border-block:1px solid var(--edge);vertical-align:top;overflow-wrap:anywhere}
+th{font-size:.8rem;font-weight:630;color:var(--dim);padding-block:8px;background:#f7f9f9}
+th:first-child,td:first-child{width:12%;padding-left:var(--pad)}
+th:nth-child(2){width:26%} th:nth-child(3){width:21%} th:nth-child(4){width:15%}
+td:last-child,th:last-child{padding-right:var(--pad)}
+td bdi{display:block}
+td bdi:first-child{font-weight:650}
+td bdi+*{display:block;color:var(--dim);font-size:.84rem;margin-top:3px}
+td:first-child,#range{font:500 .82rem/1.56 var(--mono);color:var(--dim)}
+td .warning{background:var(--butter);color:var(--gold);border-radius:5px;padding:3px 7px;font-size:.81rem;display:inline-block;font-weight:660}
+td small{display:block;color:var(--dim);margin-top:3px;font-size:.8rem}
+tbody tr:hover{background:#f7faf9}
+#empty{padding:19px var(--pad);border-top:1px solid var(--edge);font-size:.94rem}
+.endbar{align-items:center;padding:15px var(--pad);flex-wrap:wrap}
+.endbar p{flex:1 1 320px;max-width:78ch}
+#pages{gap:6px}
+.guide{display:grid;grid-template-columns:1.16fr 1fr;gap:6%;margin:40px 1%;font-size:.965rem;align-items:start}
+.guide strong{color:var(--ink)}
+.more{background:#e2efec;border:1px solid #cee4dc;border-radius:13px;padding:24px}
+.more h2{margin-top:8px}
+.morelink{padding:9px 0;gap:10px}
+.morelink+.morelink{border-top:1px solid #bad4cd}
+.more .fine{margin:0}
+footer.wrap{border-top:1px solid var(--edge);padding:20px 0 29px;font-size:.82rem;flex-wrap:wrap;color:var(--dim)}
+@media(max-width:880px){
+ .headline p{font-size:1rem}
+ .lead{gap:4%;grid-template-columns:1.3fr 1fr}
+ figure{padding:18px}
+ .flow{grid-template-columns:1.6fr .75fr 1fr}
+ .token{padding:9px 10px}
+ .guide{gap:4%}
+}
+@media(max-width:750px){
+ .nav{min-height:56px}
+ .mark{font-size:.98rem;gap:6px}
+ .lead{display:block;padding:28px 1%}
+ figure{display:none}
+ .guide{display:block;margin-top:28px}
+ .more{margin-top:22px}
+ table,tbody,tr{display:block}
+ thead{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ tr{border-block:1px solid var(--edge);padding:12px var(--pad)}
+ tr+tr{border-top:none}
+ td,td:first-child,td:last-child{display:grid;width:100%;grid-template-columns:6.2rem minmax(0,1fr);gap:0 9px;border:none;padding:3px 0;align-items:start}
+ td:before{content:attr(data-label);grid-row:1/5;color:var(--dim);font:600 .78rem/1.65 'Segoe UI',system-ui,sans-serif}
+ td>*{grid-column:2;justify-self:start;min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .shelf{align-items:start;gap:15px}
+}
+@media(max-width:470px){
+ .nav{gap:6px}
+ .mark{font-size:.88rem;line-height:1.2}
+ .mark svg{flex-shrink:0;width:24px}
+ .secondary{font-size:.75rem;text-align:right;line-height:1.3;max-width:112px}
+ .kicker{font-size:.66rem;letter-spacing:.025em}
+ h1{font-size:clamp(1.8rem,8.8vw,2.55rem)}
+ .actions{gap:5px}
+ .actions button,.filters button{font-size:.79rem;padding:8px 9px;min-height:40px}
+ .filters button{padding-inline:8px}
+ .filters{gap:4px}
+ .filters b{margin-left:1px;font-size:.76rem}
+ .more{padding:18px}
+ h2{font-size:1.18rem}
+}
+@media(prefers-reduced-motion:no-preference){button,a{transition:background-color .14s ease,color .14s ease}}
+@media(forced-colors:active){.filters [aria-pressed=true]{outline:2px solid Highlight}}
+@media print{header,.skip,figure,.actions,button,.more,footer.wrap,#help{display:none}.desk{box-shadow:none}.lead,.guide{display:block}.lead{padding-block:14px}h1{font-size:22pt}.desk{--pad:10px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#check">Skip to report</a>
+<header>
+<div class="wrap nav">
+<a class="mark" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/" aria-label="Migration evidence home"><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#124d4a"/><path d="M8 10h9l6 6-6 6H8m3-6h12" stroke="#aff3cb" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg> Migration evidence</a>
+<a class="secondary" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-retry.html">SPMT retry example <span aria-hidden="true">↗</span></a>
+</div>
+</header>
+<main class="wrap">
+<section class="lead" aria-labelledby="title">
+<div class="headline">
+<div class="kicker">SharePoint Migration Tool &nbsp;/&nbsp; Report check</div>
+<h1 id="title">Two files, one<br>destination ID?</h1>
+<p>Find different source records that share a destination item ID within one library. Check a single round of <strong>ItemReport.csv</strong> in this browser.</p>
+</div>
+<figure aria-label="Example. The West and East copies of Forecast.xlsx have different source IDs but share destination ID 310 in Library A.">
+<figcaption>Fictional example <span>Library A</span></figcaption>
+<div class="flow" aria-hidden="true">
+<div class="left"><div class="token"><span>West · 101</span>Forecast.xlsx</div><div class="token"><span>East · 102</span>Forecast.xlsx</div></div>
+<svg viewBox="0 0 100 120" preserveAspectRatio="none"><path d="M0 27 H19 C55 27 36 60 69 60 H100 M0 93 H19 C55 93 36 60 69 60"/></svg>
+<div class="dest"><span>Item ID</span><b>310</b></div>
+</div>
+</figure>
+</section>
+
+<section id="check" class="desk" aria-labelledby="sheet">
+<div class="shelf">
+<div><h2 id="sheet">Destination ID check</h2>
+<p class="local"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.4"/><path d="M5.2 7V5a2.8 2.8 0 015.6 0v2"/></svg> Free · No sign-in or upload</p></div>
+<div class="actions">
+<input type="file" id="file" accept=".csv,text/csv" hidden>
+<button type="button" id="choose" class="primary" aria-describedby="hint">Choose CSV</button>
+<button type="button" id="sample">Load example</button>
+<button type="button" class="plain" id="clear">Clear</button>
+</div>
+</div>
+<noscript><p>Enable JavaScript to check a report. In the example, two Success records name item 310 in Library A. Check both in the library before accepting them.</p></noscript>
+<details id="help"><summary id="hint">Use redacted file rows from one job, task and round. See the nine columns.</summary>
+<div class="terms">
+<p>Use a copy of the full item report, filtered to files. Leave out folders, list items and other rounds. A failure-only report misses successful records. Replace sensitive values with stable codes, keeping different values distinct. Remove unneeded columns.</p>
+<code id="columns">Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID</code>
+<p>Keep the header. Column order can vary. You can use <b>Item name</b> instead of <b>File name</b>. Use comma-separated UTF-8 or UTF-16 with a byte order mark, up to 10 MiB and 20,000 data records. Use the same number or R-prefixed number for the whole round. Splitting a report can hide shared IDs.</p>
+<button type="button" id="fixture">Download example CSV</button>
+</div></details>
+<div id="notice" role="status" aria-live="polite" aria-atomic="true"></div>
+<div id="panel" hidden>
+<div class="meta"><strong id="mode"></strong><span id="scope"></span></div>
+<div class="result">
+<div role="status" aria-atomic="true"><b id="answer"></b><p id="how"></p></div>
+<button type="button" id="save" aria-describedby="privacy">Download review index <span aria-hidden="true">↓</span></button>
+</div>
+<div class="controls">
+<div class="filters" role="group" aria-label="Filter report records">
+<button type="button" data-set="matches">Linked rows <b id="cm"></b></button>
+<button type="button" data-set="incomplete">Gaps <b id="ci"></b></button>
+<button type="button" data-set="rows">All rows <b id="cr"></b></button>
+</div>
+<span id="range" role="status"></span>
+</div>
+<div id="grid">
+<table>
+<caption class="sr">Report records in the selected view. The header is record 1.</caption>
+<thead><tr><th scope="col">Record</th><th scope="col">Source file</th><th scope="col">Destination</th><th scope="col">Status</th><th scope="col">Review</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="empty" hidden></p>
+</div>
+<div class="endbar">
+<p id="privacy">Record 1 is the header. The index lists flagged records, group numbers and missing fields. It leaves out your file names, paths and IDs.</p>
+<div id="pages" hidden><button type="button" id="prev">Previous</button><button type="button" id="next">Next</button></div>
+</div>
+</div>
+</section>
+
+<div class="guide">
+<section>
+<h2>Read the flags</h2>
+<p><strong>Shared ID.</strong> Within the same exact Destination and Destination item ID, two source paths or file names differ, or there are different known source IDs. The same ID in another library stays separate. Repeating an identical row does not trigger a flag.</p>
+<p><strong>Gap.</strong> An ID, source, destination, name or status is missing. A row can appear in both Linked rows and Gaps. The index lists it once. Group numbers apply only to the current file.</p>
+<details><summary>Matching rules and limits</summary>
+<p>All rows participate regardless of status. The check uses the literal, case-sensitive text in each field. It does not resolve URLs, normalize paths or choose which row to trust. Blank IDs, all zeros, the zero GUID, dashes, N/A, null, none, unknown, undefined and not available count as missing. A missing destination or destination ID prevents grouping.</p>
+<p>Redact consistently. Keep one exact Destination value for each library. Check whether an ID was reused, renamed, reassigned or logged twice before deciding what happened. A shared ID alone cannot establish an overwrite. A clean result cannot establish file coverage, permissions or content integrity.</p>
+<p>See the <a href="https://learn.microsoft.com/en-us/sharepointmigration/using-the-sharepoint-migration-tool-reports#item-report">Microsoft item report field definitions</a>.</p>
+</details>
+</section>
+<section class="more">
+<div class="kicker">After the ID check</div>
+<h2>Which expected files are missing?</h2>
+<p>Start with an independent file inventory. SharePoint Migration Sign-Off compares it with full item reports, follows retries and exports a client summary. This free ID check is a separate step.</p>
+<a class="morelink" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-retry.html#samples">Inspect the sample evidence <span aria-hidden="true">→</span></a>
+<a class="morelink" href="https://order-reliability-sprint-shop.fourthwall.com/products/sharepoint-migration-sign-off">Offline app on Fourthwall · $99 USD <span aria-hidden="true">↗</span></a>
+<p class="fine">One-time price for one team’s internal use.</p>
+</section>
+</div>
+</main>
+<footer class="wrap"><span>Robert Hampton · Order Reliability Sprint · Built with Codex</span><a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">Mailbox review tools</a></footer>
+<script>
+'use strict';
+const Report = (() => {
+  const maxFile = 10 * 1024 * 1024, limit = 20000;
+  const fields = ["Source","Destination","File name","Status","Migration job ID","Incremental round","Task ID","Source item ID","Destination item ID"];
+  function decode(input) {
+    const b = new Uint8Array(input);
+    if (b.length > maxFile) throw Error("Choose a report up to 10 MiB.");
+    const fmt = b[0]===255 && b[1]===254 ? "utf-16le" : b[0]===254 && b[1]===255 ? "utf-16be" : "utf-8";
+    try { return new TextDecoder(fmt,{fatal:true}).decode(b); }
+    catch { throw Error("Save the CSV as UTF-8 or as UTF-16 with a byte order mark."); }
+  }
+  function csv(text, visit) {
+    if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
+    if (!text) throw Error("Choose a CSV with a header and at least one record.");
+    if (/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(text)) throw Error("Unsupported control character. Check the text encoding and save a new CSV.");
+    let pos = 0, record = 1;
+    while (pos < text.length) {
+      const offset = pos, cells = [];
+      while (true) {
+        if (cells.length >= 120) throw Error("More than 120 fields in record "+record+". Keep just the nine listed columns.");
+        let start = pos, cell;
+        if (text[pos] === '"') {
+          start = ++pos;
+          for (;;) {
+            pos = text.indexOf('"',pos);
+            if (pos < 0) throw Error("Record "+record+" has an unclosed quote.");
+            if (text[pos+1] !== '"') break;
+            pos += 2;
+          }
+          cell = text.slice(start,pos).replace(/""/g,'"');
+          pos++;
+          if (pos < text.length && !",\r\n".includes(text[pos])) throw Error("Extra text after a quote in record "+record+".");
+        } else {
+          while (pos < text.length && !",\r\n".includes(text[pos])) {
+            if (text[pos] === '"') throw Error("Unexpected quote in record "+record+".");
+            pos++;
+          }
+          cell = text.slice(start,pos);
+        }
+        cells.push(cell);
+        if (text[pos] !== ",") break;
+        pos++;
+      }
+      if (text[pos] === "\r") pos++;
+      if (text[pos] === "\n") pos++;
+      if (cells.length === 1 && !cells[0] && record > 1 && /^[\r\n]+$/.test(text.slice(offset))) break;
+      if (record > limit+1) throw Error("Use at most 20,000 data records in one check. Splitting can hide shared IDs.");
+      visit(cells,record++);
+    }
+  }
+  const absent = value => !value || /^(?:0+|-+|n\/a|null|none|undefined|not available|unknown|\{?00000000-0000-0000-0000-000000000000\}?)$/i.test(value);
+  function inspect(text) {
+    const groups = new Map(), rows = [];
+    let width, pick, scope;
+    csv(text,(cells,record)=>{
+      if (record===1) {
+        width=cells.length;
+        const headers=cells.map(x=>x.trim());
+        if (headers.includes("File name") && headers.includes("Item name")) throw Error("Found both File name and Item name. Keep only the column identifying the file.");
+        const cols=headers.map(x=>x==="Item name"?"File name":x);
+        if (new Set(cols).size!==width || cols.includes("")) throw Error("Give each column a unique, nonempty header.");
+        const missing=fields.filter(x=>!cols.includes(x));
+        if (missing.length) throw Error("Check the comma separator and header. Missing "+missing.join(", ")+".");
+        pick=fields.map(x=>cols.indexOf(x));
+        return;
+      }
+      if (cells.length!==width) throw Error("Record "+record+" has "+cells.length+" fields. The header has "+width+".");
+      const values=pick.map(i=>cells[i]);
+      for (let i=0;i<values.length;i++) {
+        const v=values[i];
+        if (v!==v.trim() || /[\r\n\t\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/.test(v))
+          throw Error("Check "+fields[i]+" in record "+record+" for outer spaces, line breaks or hidden formatting.");
+        if (v.length > 2048) throw Error("Shorten or redact "+fields[i]+" in record "+record+" to at most 2,048 characters.");
+      }
+      const [src,lib,name,status,job,round,task,sid,id]=values;
+      if (!job || !task || !/^[Rr]?\d+$/.test(round)) throw Error("Record "+record+" needs the job, task and a round such as R1 or 1.");
+      if (!scope) scope={job,task,round};
+      if (job!==scope.job || task!==scope.task || round!==scope.round) throw Error("Record "+record+" belongs to a different job, task or round. Check one full round at a time.");
+      const gaps=[];
+      if (!lib) gaps.push("destination");
+      if (absent(id)) gaps.push("destination ID");
+      if (!src) gaps.push("source");
+      if (!name) gaps.push("file name");
+      if (absent(sid)) gaps.push("source ID");
+      if (!status) gaps.push("status");
+      const row={record,src,lib,name,status,sid,id,gaps,group:0};
+      rows.push(row);
+      if (!lib || absent(id)) return;
+      const key=JSON.stringify([lib,id]);
+      if (!groups.has(key)) groups.set(key,{paths:new Set(),ids:new Set(),rows:[]});
+      const group=groups.get(key);
+      if (src && name) group.paths.add(JSON.stringify([src,name]));
+      if (!absent(sid)) group.ids.add(sid);
+      group.rows.push(row);
+    });
+    if (!rows.length) throw Error("The report has no data records.");
+    let shared=0;
+    const matches=[];
+    for (const group of groups.values()) {
+      if (group.paths.size<2 && group.ids.size<2) continue;
+      shared++;
+      for (const row of group.rows) {
+        row.group=shared;
+        row.reason=group.paths.size>1 ? "Different source paths or names" : "Different source item IDs";
+        matches.push(row);
+      }
+    }
+    const incomplete=rows.filter(x=>x.gaps.length);
+    return {scope,rows,shared,matches,incomplete,action:rows.filter(x=>x.group || x.gaps.length)};
+  }
+  function index(result) {
+    const header="CSV record,Shared group,Check destination,Check destination ID,Check source,Check file name,Check source ID,Check status";
+    const columns=["destination","destination ID","source","file name","source ID","status"];
+    const data=result.action.map(x=>[x.record,x.group?"G"+x.group:"",...columns.map(k=>x.gaps.includes(k)?"Review":"")].join(","));
+    return [header,...data].join("\r\n")+"\r\n";
+  }
+  return {inspect,index,decode,fields,maxFile,limit};
+})();
+(() => {
+  const example="Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID\r\nWest,Library A,Forecast.xlsx,Success,Demo-7,R1,Task-1,101,310\r\nEast,Library A,Forecast.xlsx,Success,Demo-7,R1,Task-1,102,310\r\nWest,Library B,Notes.txt,Success,Demo-7,R1,Task-1,103,310\r\nEast,Library A,Budget.xlsx,Failed,Demo-7,R1,Task-1,104,\r\nWest,Library A,Archive.zip,Success,Demo-7,R1,Task-1,105,704\r\nWest,Library A,Archive.zip,Success,Demo-7,R1,Task-1,105,704\r\n";
+  const by=id=>document.getElementById(id);
+  const filters=[...document.querySelectorAll("[data-set]")];
+  const perPage=20;
+  let current=null, version=0, set="rows", start=0, type="";
+  function say(message,err=false) {
+    by("notice").className=err?"error":"";
+    by("notice").textContent=message;
+  }
+  function reset(message) {
+    version++;
+    current=null;
+    by("panel").hidden=true;
+    by("rows").replaceChildren();
+    by("file").value="";
+    by("save").disabled=true;
+    for(const id of ["scope","mode","answer","how","range","cm","ci","cr","empty"]) by(id).textContent="";
+    say(message);
+    return version;
+  }
+  function tag(parent,element,text,cls="") {
+    const node=document.createElement(element);
+    node.className=cls;
+    node.textContent=text;
+    parent.appendChild(node);
+    return node;
+  }
+  function cell(tr,label) {
+    const td=document.createElement("td");
+    td.dataset.label=label;
+    tr.appendChild(td);
+    return td;
+  }
+  function draw() {
+    if (!current) return;
+    const list=current[set], stop=Math.min(list.length,start+perPage);
+    for(const button of filters) button.setAttribute("aria-pressed",String(button.dataset.set===set));
+    by("range").textContent=list.length?(start+1)+"–"+stop+" of "+list.length:"0 records";
+    by("prev").disabled=!start;
+    by("next").disabled=stop===list.length;
+    by("pages").hidden=list.length<=perPage;
+    by("empty").hidden=Boolean(list.length);
+    by("empty").textContent=list.length?"":set==="matches"?"No shared ID across different sources in this report.":"No missing fields found in the checked columns.";
+    by("rows").closest("table").hidden=!list.length;
+    const fragment=document.createDocumentFragment();
+    for (const row of list.slice(start,stop)) {
+      const tr=document.createElement("tr");
+      tag(cell(tr,"Record"),"bdi",String(row.record));
+      const left=cell(tr,"Source file");
+      tag(left,"bdi",row.name||"Name missing");
+      tag(left,"bdi",(row.src||"Source missing")+" · ID "+(row.sid||"—"));
+      const right=cell(tr,"Destination");
+      tag(right,"bdi",row.lib||"Destination missing");
+      tag(right,"bdi","ID "+(row.id||"—"));
+      tag(cell(tr,"Status"),"bdi",row.status||"—");
+      const last=cell(tr,"Review");
+      if(row.group) {
+        tag(last,"span","Shared · G"+row.group,"warning");
+        tag(last,"small",row.reason);
+      }
+      if (row.gaps.length) tag(last,"small","Check "+row.gaps.join(", "));
+      if(!row.group&&!row.gaps.length) tag(last,"small","No ID flag");
+      fragment.appendChild(tr);
+    }
+    by("rows").replaceChildren(fragment);
+  }
+  function show(text,source) {
+    current=Report.inspect(text);
+    type=source;
+    const {scope,shared,rows,matches,incomplete,action}=current;
+    set=shared?"matches":incomplete.length?"incomplete":"rows";
+    start=0;
+    by("mode").textContent=type;
+    by("scope").textContent="Job "+scope.job+" · "+scope.task+" · Round "+scope.round;
+    by("cm").textContent=matches.length;
+    by("ci").textContent=incomplete.length;
+    by("cr").textContent=rows.length;
+    by("answer").textContent=(shared===1?"1 shared ID":shared+" shared IDs")+" · "+action.length+(action.length===1?" record":" records")+" to review";
+    by("how").textContent=shared?"Compare each shared item with its sources in the library. Check gaps separately.":incomplete.length?"Resolve missing fields before relying on these results.":"No shared IDs found here. Confirm file coverage and contents separately.";
+    by("save").disabled=!action.length;
+    by("panel").hidden=false;
+    say("");
+    draw();
+  }
+  function download(name,text) {
+    const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));
+    const link=document.createElement("a");
+    link.href=url;
+    link.download=name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  }
+  function useExample() {
+    reset("");
+    show(example,"Fictional example");
+  }
+  by("file").addEventListener("change",async event=>{
+    const file=event.currentTarget.files[0];
+    if (!file) return;
+    const mine=reset("Reading the CSV on this device…");
+    if (/^ItemFailureReport(?:[._ -]|$)/i.test(file.name)) return say("Choose file rows from a full ItemReport.csv. A failure-only report omits successes.",true);
+    if (file.size>Report.maxFile) return say("Choose a report up to 10 MiB.",true);
+    let raw;
+    try {raw=await file.arrayBuffer();}
+    catch {if (version===mine) say("This file could not be read. Check access and choose the CSV again.",true);return;}
+    if (version!==mine) return;
+    try {show(Report.decode(raw),"Your report");}
+    catch (err) {reset("");say(err.message||"Check your CSV and try again.",true);}
+  });
+  by("choose").addEventListener("click",()=>by("file").click());
+  by("sample").addEventListener("click",useExample);
+  by("clear").addEventListener("click",()=>reset("Cleared. Choose a CSV or load the fictional example."));
+  by("fixture").addEventListener("click",()=>download("ItemReport_example_R1.csv",example));
+  by("save").addEventListener("click",()=>{
+    if(current && current.action.length) download(type==="Fictional example"?"example-review-index.csv":"review-index.csv",Report.index(current));
+  });
+  for(const btn of filters) btn.addEventListener("click",()=>{set=btn.dataset.set;start=0;draw();});
+  function move(step) {
+    if(!current)return;
+    const next=start+step*perPage;
+    if(next<0||next>=current[set].length)return;
+    start=next;
+    draw();
+    filters.find(b=>b.dataset.set===set).focus();
+  }
+  by("prev").addEventListener("click",()=>move(-1));
+  by("next").addEventListener("click",()=>move(1));
+  window.addEventListener("pagehide",()=>reset("Report cleared. Choose a CSV or load the example."));
+  useExample();
+})();
+</script>
+</body>
+</html>
