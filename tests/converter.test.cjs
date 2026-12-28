@@ -12,7 +12,9 @@ function converterPage() {
     if (!fields.has(selector)) {
       const listeners = {};
       fields.set(selector, {
-        value: "", files: [], dataset: {}, setAttribute() {},
+        value: "", files: [], hidden: true, dataset: {}, setAttribute() {}, focus() {},
+        change() { return listeners.change(); },
+        input() { listeners.input(); },
         addEventListener(name, run) { listeners[name] = run; },
         click() { listeners.click(); },
         requestSubmit() { listeners.submit({ preventDefault() {} }); },
@@ -21,6 +23,7 @@ function converterPage() {
     return fields.get(selector);
   }
   const page = {
+    TextDecoder,
     document: { querySelector: field, querySelectorAll: () => [], getElementById: id => field("#" + id) },
     location: { hash: "" },
     window: { addEventListener() {} },
@@ -126,4 +129,124 @@ test("the Japanese folder example spans midnight and keeps the unknown count bla
   assert.equal(field("#ja-result").hidden, false);
   field("#alias-example").click();
   assert.equal(field("#ja-result").hidden, true);
+});
+
+function pickCsv(field, data) {
+  const file = field("#file");
+  file.files = [{ arrayBuffer: () => Promise.resolve(data) }];
+  field("#file-encoding").value = "utf-8";
+  return file.change();
+}
+
+const replacement = folders + "\nM03,F07,true,5,0,5,0";
+
+test("a file opened over a sample gets its own reporting times", async () => {
+  const { field } = converterPage();
+  field("#example").click();
+  await pickCsv(field, Buffer.from(replacement));
+  assert.equal(field("#download").disabled, true);
+  assert.equal(field("#previous-times").hidden, true);
+  field("#converter").requestSubmit();
+  const result = JSON.parse(field("#json").value);
+  assert.equal(result.checks[0].mailbox, "M03");
+  assert.equal(result.source_cutoff, null);
+  assert.equal(result.target_cutoff, null);
+  assert.match(field("#status").textContent, /unverified/);
+});
+
+test("a failed read cannot silently convert earlier text", async () => {
+  const { field } = converterPage();
+  field("#example").click();
+  const earlier = field("#csv").value;
+  await pickCsv(field, Buffer.from([0xff]));
+  assert.equal(field("#csv").value, earlier);
+  assert.equal(field("#file-problem").hidden, false);
+  field("#converter").requestSubmit();
+  assert.equal(field("#json").value, "");
+  assert.equal(field("#download").disabled, true);
+  field("#keep-input").click();
+  field("#converter").requestSubmit();
+  assert.equal(JSON.parse(field("#json").value).checks[0].mailbox, "M01");
+  await pickCsv(field, Buffer.from([0xff]));
+  await pickCsv(field, Buffer.from(replacement));
+  field("#converter").requestSubmit();
+  assert.equal(JSON.parse(field("#json").value).checks[0].mailbox, "M03");
+});
+
+test("only manually entered cutoffs can be restored after an edit", () => {
+  const { field } = converterPage();
+  field("#ja-example").click();
+  const csv = field("#csv");
+  csv.value = replacement;
+  csv.input();
+  assert.equal(field("#previous-times").hidden, true);
+  assert.equal(field("#source").value, "");
+  assert.equal(field("#target").value, "");
+  field("#source").value = when;
+  field("#source").input();
+  field("#target").value = same;
+  field("#target").input();
+  csv.value += "\nM04,F01,true,0,0,0,0";
+  csv.input();
+  csv.input();
+  assert.equal(field("#previous-times").hidden, false);
+  assert.equal(field("#target").value, "");
+  field("#previous-times").click();
+  assert.equal(field("#previous-times").hidden, true);
+  assert.equal(field("#source").value, when);
+  assert.equal(field("#target").value, same);
+  assert.equal(field("#download").disabled, true);
+});
+
+test("an older asynchronous read cannot replace a paste or later file", async () => {
+  for (const paste of [true, false]) {
+    const { field } = converterPage();
+    let finish;
+    const old = pickCsv(field, new Promise(resolve => { finish = resolve; }));
+    field("#converter").requestSubmit();
+    assert.match(field("#status").textContent, /Wait for/);
+    if (paste) {
+      field("#csv").value = replacement;
+      field("#csv").input();
+    } else {
+      await pickCsv(field, Buffer.from(replacement));
+    }
+    finish(Buffer.from([0xff]));
+    await old;
+    assert.equal(field("#csv").value, replacement);
+    field("#converter").requestSubmit();
+    assert.equal(JSON.parse(field("#json").value).checks[0].mailbox, "M03");
+  }
+});
+
+test("the Chinese example preserves an unknown count and the Beijing offset", () => {
+  const { field } = converterPage();
+  field("#zh-example").click();
+  const out = JSON.parse(field("#json").value);
+  assert.deepEqual(out.checks.map(row => row.item), ["收件箱", "归档"]);
+  assert.equal(out.target_cutoff, "2026-11-12T02:00:00+08:00");
+  assert.equal(out.checks[1].target_count, null);
+  assert.equal(out.checks[0].skipped_items, 1);
+  assert.match(evidenceGap(out), /1 of 2 rows/);
+  assert.equal(field("#zh-result").hidden, false);
+  field("#ja-example").click();
+  assert.equal(field("#zh-result").hidden, true);
+  assert.equal(field("#ja-result").hidden, false);
+});
+
+test("correcting the file encoding preserves Chinese folder labels", async () => {
+  const { field } = converterPage();
+  const contents = Buffer.concat([
+    Buffer.from(folders + "\nM03,"),
+    Buffer.from([0xca, 0xd5, 0xbc, 0xfe, 0xcf, 0xe4]),
+    Buffer.from(",true,43,0,43,0"),
+  ]);
+  await pickCsv(field, contents);
+  assert.equal(field("#file-problem").hidden, false);
+  field("#file-encoding").value = "gb18030";
+  field("#file").files = [{ arrayBuffer: async () => contents }];
+  await field("#file").change();
+  field("#converter").requestSubmit();
+  assert.equal(JSON.parse(field("#json").value).checks[0].item, "收件箱");
+  assert.equal(field("#file-problem").hidden, true);
 });
