@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="Robert Hampton, Order Reliability Sprint">
+<meta name="description" content="Compare two Mailbox Migration Evidence Checker reports locally. See missing rows, changed expectations and new exceptions before signing off a migration. Try the fictional example.">
+<link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/compare-reports.html">
+<title>Compare mailbox migration reports | Free local JSON viewer</title>
+<style>
+:root{color-scheme:light;--deep:#0e363c;--ink:#122f36;--mute:#455f68;--line:#c8dbd9;--sea:#00675d;--soft:#e6f4ef;--bg:#f0f5f3;--paper:#fff;--mono:ui-monospace,Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.53 system-ui,-apple-system,sans-serif}
+main,footer,nav{width:min(69rem,100% - 2.5rem);margin:auto}
+button,select,input{font:inherit}
+button,summary,[type=file]::file-selector-button{cursor:pointer}
+a{color:var(--sea);text-decoration-thickness:1.2px;text-underline-offset:.19em;font-weight:640}
+a:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #166ccb;outline-offset:4px}
+button,.btn{display:inline-flex;justify-content:center;align-items:center;gap:.42rem;font-weight:680;border-radius:.55rem;min-height:43px;padding:.61rem .94rem;line-height:1.3;background:#fff;border:1px solid #9cbab7;color:var(--deep);text-decoration:none}
+button:hover:not(:disabled),.btn:hover{background:var(--soft);border-color:#15786b}
+button:disabled{opacity:.6;cursor:default}
+.main,.btn.main{background:var(--sea);border-color:var(--sea);color:white}
+.main:hover:not(:disabled),.btn.main:hover{background:#06493f}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{letter-spacing:-.03em;line-height:1.15;color:var(--deep)}
+h1{font-size:clamp(2rem,4.55vw,3.7rem);letter-spacing:-.055em;max-width:16ch}
+h2{font-size:clamp(1.26rem,2.4vw,1.8rem)}
+h3{font-size:1.1rem}
+p{max-width:73ch;text-wrap:pretty}
+code,bdi{font-family:var(--mono);overflow-wrap:anywhere;white-space:break-spaces;font-size:.95em}
+nav,.bar,.flex,.actions,.brand,.capsule,.nums,.filter,.pager,footer,.mini,.loadline{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
+nav,.bar,.pager,footer,.loadline{justify-content:space-between}
+nav{padding:1.16rem 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.brand{color:var(--deep);text-decoration:none;gap:.52rem;font-weight:775}
+.brand svg{width:32px}
+.meta,.mini,.label{font:700 .78rem/1.35 var(--mono);letter-spacing:.075em;text-transform:uppercase;color:var(--sea)}
+.hero{padding:clamp(1.6rem,3.4vw,2.7rem) 0 1.7rem;display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:2rem}
+.hero .meta{margin-bottom:.62rem}
+.sub{font-size:1.04rem;color:var(--mute);max-width:46ch}
+.mini{gap:.4rem;letter-spacing:.015em;margin-top:.8rem;color:#2c5962}
+.mini svg{width:16px}
+.details,details{background:white;border:1px solid var(--line);border-radius:.9rem}
+summary{color:var(--deep);font-weight:745;padding:1rem 1.15rem}
+summary span{color:var(--mute);font-weight:470;font-size:.92em;margin-left:.35rem}
+details[open] summary{border-bottom:1px solid var(--line)}
+.detailsBody{padding:1rem 1.2rem}
+.detailsBody p+p{margin-top:.75rem}
+.detailsBody p{max-width:91ch}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:.88rem;margin:1rem 0 .78rem}
+.inputs label{border:1px dashed #78a79f;display:block;min-width:0;background:#f7fbf9;border-radius:.7rem;padding:1rem;color:var(--deep);font-weight:700}
+input[type=file]{width:100%;font-weight:400;color:var(--mute);display:block;font-size:.91rem;margin:.7rem 0 0;min-height:2.6rem}
+input::file-selector-button{border:none;border-radius:.48rem;padding:.65rem .8rem;font-weight:680;color:white;background:var(--sea);font-size:.92rem;margin-right:.65rem}
+input[type=checkbox]{width:1.18rem;height:1.18rem;accent-color:var(--sea);flex:none}
+#confirm{display:flex;align-items:flex-start;gap:.45rem;margin:.75rem 0 1rem}
+.help{display:block;font-weight:450;font-size:.91rem;color:var(--mute);margin-top:.5rem;overflow-wrap:anywhere}
+.notice{background:#fff5d9;color:#684713;padding:.85rem 1.1rem;border:1px solid #e4cd8d;margin-top:1rem;border-radius:.64rem;max-width:none}
+.notice:empty{display:none}
+#panel{margin:1.5rem 0}
+.box{background:white;border-radius:1.15rem;border:1px solid var(--line);overflow:hidden;box-shadow:0 8px 26px #174c4506}
+.head{background:var(--deep);padding:clamp(1rem,2.8vw,1.75rem);color:#f7fcf7}
+.head .bar{align-items:flex-start;gap:1rem}
+.head h2{font-size:1.55rem;color:white;margin-top:.58rem}
+.head p{color:#d2e5e2;margin-top:.49rem}
+.head .meta{color:#8cdfc2}
+.head button{background:#ffffff0d;color:white;border-color:#7eaba5}
+.head button:hover:not(:disabled){background:#27605d;border-color:#fff}
+.head button:focus-visible{outline-color:#ffe2a0}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);margin-top:1.4rem;padding-top:1.25rem;border-top:1px solid #437073;gap:1rem}
+.nums>div{min-width:0;border-right:1px solid #406769;padding-right:.5rem}
+.nums>div:last-child{border:none}
+.nums strong{display:block;font-size:clamp(1.6rem,3vw,2.12rem);line-height:1.15;letter-spacing:-.025em}
+.nums span{display:block;font-size:.87rem;color:#d6e6e2;font-weight:520;margin-top:.26rem}
+#nReview{color:#ffd488}
+#nFixed{color:#96e7c7}
+.filter{justify-content:space-between;gap:.8rem;padding:1rem clamp(1rem,2.8vw,1.7rem)}
+.filter label{font-weight:670;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+select{max-width:100%;border:1px solid #94b9b3;border-radius:.5rem;min-height:42px;color:var(--ink);padding:.48rem .55rem;background:white}
+#range,.pager,footer,.caption,.faded{font-size:.92rem;color:var(--mute)}
+.caption{border-top:1px solid var(--line);padding:1rem 1.47rem;max-width:none}
+.row{display:grid;grid-template-columns:1.2fr 1fr 1fr 1.55fr;gap:1.2rem;padding:1.07rem clamp(1rem,2.8vw,1.7rem);border-top:1px solid #d8e5e3;align-items:start}
+.row>div{min-width:0;overflow-wrap:anywhere;font-size:.94rem}
+.row.key{background:#f0f6f3;font-size:.75rem;padding-block:.7rem}
+.key div,.row .tiny{font-size:.76rem;font-weight:740;text-transform:uppercase;letter-spacing:.055em;color:var(--mute)}
+.row .tiny{display:none}
+.row .subtle{display:block;font-size:.86rem;line-height:1.4;color:var(--mute);margin-top:.35rem}
+.state{display:inline-flex;align-items:center;border-radius:.42rem;padding:.24rem .55rem;font-size:.82rem;font-weight:730;line-height:1.35;color:#415e65;background:#edf2f3;gap:.33rem}
+.state.ok{color:#005841;background:#ddf5e9}
+.state.bad{color:#8d3629;background:#ffebdf}
+.state.gap{color:#864100;background:#fff0cc}
+.state.skips{color:#703c8c;background:#f5ebfc}
+.finding strong{color:#774010}
+.good .finding strong{color:var(--sea)}
+.row:hover{background:#f8fbf9}
+.pager{border-top:1px solid var(--line);padding:.9rem 1.4rem}
+#empty{padding:1.3rem;border-top:1px solid var(--line)}
+#empty>p{margin-top:.5rem}
+#readout{margin-top:.92rem}
+#readout p+p{margin-top:.55rem}
+#readout p{font-size:.93rem;color:var(--mute);max-width:93ch}
+#tools{margin:2.2rem 0 1.7rem}
+.tools{margin:1rem 0;display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.card{display:flex;align-items:flex-start;flex-direction:column;padding:clamp(1.08rem,2.8vw,1.6rem)}
+.card h3{font-size:1.23rem;margin:.69rem 0}
+.card p{color:var(--mute);margin-bottom:1.2rem}
+.card .btn{margin-top:auto}
+.footerNote{font-size:.94rem;max-width:91ch;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:1.22rem 0 2.2rem;gap:.9rem}
+#blank{max-width:none}
+#filtersummary,.runRefs{display:none}
+.skip{position:fixed;z-index:3;top:-10rem;padding:.72rem;background:white}
+.skip:focus{top:1rem;left:1rem}
+@media(max-width:840px){
+ .hero{grid-template-columns:1fr;gap:1rem}
+ h1{max-width:none}
+ .sub{max-width:61ch}
+ .row{grid-template-columns:1fr 1fr;gap:1rem .7rem}
+ .row .tiny{display:block;margin-bottom:.26rem}
+ .row.key{display:none}
+ .row .finding,.row .ident{grid-column:1/-1}
+ .ident .subtle{display:inline;margin-left:.43rem}
+ .row .ident{border-bottom:1px dashed var(--line);padding-bottom:.66rem}
+ .row .finding{padding:.8rem;background:#f3f7f5;border-radius:.5rem}
+ .row{border-top:3px solid var(--line)}
+}
+@media(max-width:625px){
+ main,nav,footer{width:calc(100% - 1.45rem)}
+ .hero{padding:1.45rem .22rem}
+ .mini{font-size:.7rem}
+ .nums{grid-template-columns:repeat(2,1fr)}
+ .nums>div:nth-child(2){border:none}
+ .head button{font-size:.9rem;padding:.52rem .75rem}
+ .head p{font-size:.94rem}
+ .inputs,.tools{grid-template-columns:1fr}
+ .detailsBody{padding:.8rem}
+ .head .bar{gap:.6rem}
+ .bar .about{width:100%}
+ .caption{padding-inline:1rem}
+ .filter label{align-items:start;flex-direction:column;gap:.26rem}
+ .pair{width:100%}
+ summary span{display:block;margin-left:1rem;padding-top:.2rem}
+}
+@media(max-width:365px){
+ .row{grid-template-columns:1fr}
+ .filter label{font-size:.9rem}
+ .nums span{font-size:.79rem}
+ .row .ident .subtle{display:block;margin-left:0}
+}
+@media print{
+ @page{margin:14mm}
+ :root,body{background:white!important;color:black}
+ body{font-size:10pt}
+ main{width:100%;max-width:none}
+ nav,.skip,.hero,#tools,footer,details,#note,#blank,#filters,.pager,button,.head button,#loadstate{display:none!important}
+ #panel{margin:0}
+ .head,.box{color:black;background:white;box-shadow:none;padding:0;border:none;overflow:visible}
+ .head .meta,.head p,.head h2,.nums span,.nums strong,#nFixed,#nReview{color:black}
+ .nums{grid-template-columns:repeat(4,1fr);margin-top:.5rem;padding:.5rem 0}
+ .nums>div{border-right:none}
+ .nums strong{font-size:14pt}
+ .row,.row.key{display:grid;grid-template-columns:1.1fr 1fr 1fr 1.4fr;gap:.55rem;padding:.65rem 0;border-top:1px solid #889;break-inside:avoid}
+ .row>div,.row .state,.row .subtle,.caption,#readout p{font-size:9pt;color:#111}
+ .row .ident,.row .finding{grid-column:auto;border:none;background:white;padding:0}
+ .row .tiny{display:block;font-size:7pt}
+ .row.key{display:none}
+ .row .ident .subtle{display:block;margin-left:0}
+ .row .state{border:1px solid #aaa;background:white;padding:.08rem .28rem}
+ .runRefs,#filtersummary{display:block;margin:.25rem 0 .75rem}
+ .caption{padding:.75rem 0}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#report">Skip to comparison</a>
+<nav aria-label="Mailbox tools">
+<a class="brand" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
+<svg viewBox="0 0 38 34" aria-hidden="true"><rect x="1" y="1" width="36" height="32" rx="8" fill="#0c4646"/><path d="M7 10h24v15H7Z" fill="#ecffec"/><path d="m7 10 12 9 12-9" fill="none" stroke="#0c4646" stroke-width="2"/><circle cx="30" cy="25" r="8" fill="#92e2bd"/><path d="m26 24 3 3 5-6" fill="none" stroke="#0e363c" stroke-width="2"/></svg>
+Mailbox Evidence Checker</a>
+<div class="flex"><a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter">CSV converter</a><a href="#tools">Checker &amp; kit</a></div>
+</nav>
+<main>
+<header class="hero">
+<div><p class="meta">Free report viewer</p><h1>What changed after the recheck?</h1></div>
+<div><p class="sub">Compare two saved mailbox migration reports. See which rows now match, which need work and which went missing.</p>
+<p class="mini"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="8" width="14" height="10" rx="3" fill="#235951"/><path d="M6 9V6a4 4 0 0 1 8 0v3" fill="none" stroke="#235951" stroke-width="2"/><circle cx="10" cy="13" r="1.6" fill="white"/></svg> Files stay in this tab · No account</p></div>
+</header>
+<noscript><p class="notice">Enable JavaScript to view the example or compare saved files. The browser runs the comparison locally.</p></noscript>
+<details id="load">
+<summary>Compare your reports <span>Choose two redacted JSON result files</span></summary>
+<div class="detailsBody">
+<p>Use two <strong>results</strong> from Mailbox Migration Evidence Checker. Redact the original evidence before running the checker and reuse the same labels. Do not load mailbox contents, addresses, credentials, raw exports or the input batch.</p>
+<div class="inputs">
+ <label>1. Earlier report<input id="before" type="file" accept=".json,application/json" aria-describedby="firstInfo"><span id="firstInfo" class="help">No report selected.</span></label>
+ <label>2. Recheck<input id="after" type="file" accept=".json,application/json" aria-describedby="lastInfo"><span id="lastInfo" class="help">No report selected.</span></label>
+</div>
+<p class="faded">Each file may contain 1–5,000 findings and be up to 3 MiB. Use UTF-8 or UTF-16 with a byte order mark. Labels must be 1–100 characters, with no control characters or surrounding spaces.</p>
+<label id="confirm"><input id="scope" type="checkbox" disabled><span>These reports cover the same migration and intended set of checks. I verified the run order, reporting times and consistent redacted IDs.</span></label>
+<div class="actions"><button type="button" class="main" id="compare" disabled>Compare reports</button><button type="button" id="clear">Clear both files</button><button type="button" id="demo">Restore example</button></div>
+<p role="status" class="notice" id="note"></p>
+</div>
+</details>
+<p role="alert" class="notice" id="errors"></p>
+<section id="panel" hidden aria-labelledby="report">
+ <div class="box">
+  <div class="head">
+   <div class="bar">
+    <div class="about"><div class="meta" id="origin"></div><h2 id="report" tabindex="-1">Mailbox report comparison</h2><p id="lead"></p></div>
+    <button id="print" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 9V3h12v6M6 17H2V9h20v8h-4"/><path d="M6 14h12v7H6zm11-2h2"/></g></svg>Print all rows</button>
+   </div>
+   <div class="nums">
+    <div><strong id="nReview"></strong><span>Need review</span></div>
+    <div><strong id="nFixed"></strong><span>Now matching</span></div>
+    <div><strong id="nSame"></strong><span>Still matching</span></div>
+    <div><strong id="nBoth"></strong><span>Distinct checks</span></div>
+   </div>
+  </div>
+  <p class="notice" id="warning"></p>
+  <div class="filter" id="filters"><label>Show <select id="view">
+   <option value="all">All checks</option>
+   <option value="attention">Needs review</option>
+   <option value="missing">Missing from recheck</option>
+   <option value="regressed">No longer matched</option>
+   <option value="basis">Expected value changed</option>
+   <option value="open">Still unresolved</option>
+   <option value="added">New in recheck</option>
+   <option value="improved">Now matching</option>
+   <option value="steady">Still matching</option>
+  </select></label><span role="status" id="range"></span></div>
+  <p id="filtersummary"></p>
+  <p class="runRefs">Earlier run __________________ &nbsp; Recheck __________________ &nbsp; Reviewer __________________</p>
+  <div class="row key" aria-hidden="true"><div>Check</div><div>Earlier</div><div>Recheck</div><div>What to review</div></div>
+  <div id="rows"></div>
+  <div id="empty" hidden>No checks match this filter. <button id="all" type="button">Show all</button></div>
+  <div id="pager" class="pager" hidden><button type="button" id="prev">Previous</button><span id="page"></span><button type="button" id="next">Next</button></div>
+  <p class="caption" id="cutoffs"></p>
+ </div>
+ <div id="readout"><p><strong>How to read this.</strong> The viewer pairs exact mailbox, type and item labels. It flags a removed row even when every remaining row matches. A change to an expectation or to the set of checks always needs review, even if the new row says “Matched”. The totals count checks.</p>
+ <p>The viewer displays saved results. It cannot confirm the evidence behind them, verify the period across files or approve a cutover. A missing alias in a recorded lookup differs from a missing report row.</p></div>
+</section>
+<p id="blank" class="notice" hidden>There is no active comparison. Choose two result files or restore the fictional example.</p>
+<details id="guide"><summary>How do I create the two reports?</summary>
+<div class="detailsBody">
+<p>Start from the checker’s sample format or <a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter">prepare redacted inputs with the free converter</a>. Use short stable labels like M01 and F02 for mailboxes and folders.</p>
+<p>With Python 3.11 or later and the purchased checker, run <code>python mailbox_review.py --input earlier.json &gt; before-result.json</code> in the checker folder. After the corrections, repeat with <code>python mailbox_review.py --input later.json &gt; after-result.json</code>. Use new file names for each run to avoid overwriting earlier results. Check that both runs completed successfully.</p>
+<p>Compare the two result files above. Reports contain <code>same_cutoff</code> and <code>findings</code>. The actual cutoff times and run identifiers stay outside these reports. Retain them separately and confirm them before comparing.</p>
+<p><strong>Privacy.</strong> This page has no upload endpoint or analytics. Processing happens in memory. Clear both files when finished. Printed copies can contain the labels and counts you supplied. Store or share them only as authorized. External links open separate sites.</p>
+</div></details>
+<section id="tools" aria-labelledby="toolsTitle">
+<h2 id="toolsTitle">Need the checker or a handoff document?</h2>
+<div class="tools">
+<article class="details card"><div class="meta">Internal use · $39 USD once</div>
+<h3>Mailbox Migration Evidence Checker</h3><p>Generate the two reports locally with Python 3.11 or later. The ZIP includes the checker, setup notes, fictional inputs and an expected result.</p>
+<a class="btn main" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=viewer&amp;utm_campaign=mailbox-checker">View $39 checker on Fourthwall</a></article>
+<article class="details card"><div class="meta">Includes the checker · $69 USD once</div>
+<h3>Mailbox Migration Sign-Off Kit</h3><p>Track owners for up to 100 checks per batch in the editable workbook and record an approval or hold in the Word template. Enter results manually.</p>
+<a class="btn" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-sign-off-kit?utm_source=github_pages&amp;utm_medium=viewer&amp;utm_campaign=mailbox-signoff-kit">View $69 kit on Fourthwall</a></article>
+</div>
+<p class="footerNote">Choose one download per organization. The kit already includes the checker. For client work, <a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#client-work">check permitted use before ordering</a>.</p>
+</section>
+</main>
+<footer><span>Robert Hampton · Order Reliability Sprint</span><a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo">Documentation on GitHub</a></footer>
+<script>
+"use strict";
+/* Read local report files conservatively. Never infer a missing result. */
+const LIMIT_BYTES=3*1024*1024, LIMIT_ROWS=5000;
+function requireThat(ok,reason){if(!ok)throw new Error(reason)}
+function decodeReport(buffer){
+  const b=new Uint8Array(buffer);
+  requireThat(b.byteLength<=LIMIT_BYTES,'Choose a file no larger than 3 MiB.');
+  const encoding=b[0]===255&&b[1]===254?'utf-16le':b[0]===254&&b[1]===255?'utf-16be':'utf-8';
+  try{return new TextDecoder(encoding,{fatal:true}).decode(b)}
+  catch{throw new Error('Save as UTF-8 or UTF-16 with a byte order mark.')}
+}
+// JSON.parse alone would silently use the last occurrence of a repeated field.
+// Scan only already validated JSON. A quoted token before a colon is a key.
+function uniqueFields(text){
+  const stack=[];
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(c==='"'){
+      const start=i;
+      while(++i<text.length&&text[i]!=='"')if(text[i]==='\\')i++;
+      const end=i+1;
+      let next=end;
+      while(next<text.length&&/\s/.test(text[next]))next++;
+      if(text[next]===':'){
+        const set=stack[stack.length-1],key=JSON.parse(text.slice(start,end));
+        requireThat(set&&!set.has(key),'A JSON field appears twice. Regenerate this report.');
+        set.add(key);
+      }
+    }else if(c==='{'||c==='['){
+      requireThat(stack.length<4,'Unexpected nesting. Use a saved result file.');
+      stack.push(c==='{'?new Set():null);
+    }else if(c==='}'||c===']'){
+      stack.pop();
+    }else if(c==='-'||(c>='0'&&c<='9')){
+      const start=i;
+      while(i+1<text.length&&/[eE+\-.0-9]/.test(text[i+1]))i++;
+      requireThat(/^(?:0|[1-9]\d*)$/.test(text.slice(start,i+1)),'Counts must be written as nonnegative whole numbers.');
+    }
+  }
+}
+function keyOf(r){return JSON.stringify([r.mailbox,r.kind,r.item])}
+function shape(x,keys){
+ return !!x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===keys.length&&keys.every(k=>Object.prototype.hasOwnProperty.call(x,k));
+}
+function safeLabel(v){
+ return typeof v==='string'&&v.length>=1&&v.length<=100&&v.trim()===v&&!/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ud800-\udfff]/u.test(v);
+}
+const validCount=v=>Number.isSafeInteger(v)&&v>=0;
+function parseReport(text){
+ requireThat(typeof text==='string'&&text.length<=LIMIT_BYTES,'Choose a saved JSON report up to 3 MiB.');
+ let data;
+ text=text.replace(/^\ufeff/,'');
+ try{data=JSON.parse(text)}catch{throw new Error('Cannot read this JSON. Select the checker’s result file.')}
+ uniqueFields(text);
+ requireThat(shape(data,['same_cutoff','findings'])&&typeof data.same_cutoff==='boolean'&&Array.isArray(data.findings),'Expected a checker result with same_cutoff and findings. Input batches and CSV files cannot be used here.');
+ requireThat(data.findings.length>0&&data.findings.length<=LIMIT_ROWS,'Use a report with 1 to 5,000 findings.');
+ const seen=new Set();
+ for(const [i,row] of data.findings.entries()){
+   const context='Finding '+(i+1)+' — ';
+   const fields=['mailbox','kind','item','status','expected','observed'];
+   if(row?.kind==='folder')fields.push('skipped_items');
+   requireThat(shape(row,fields)&&['folder','alias'].includes(row.kind),context+'unexpected or missing fields.');
+   requireThat(safeLabel(row.mailbox)&&safeLabel(row.item),context+'use short redacted labels without surrounding spaces or control characters.');
+   const key=keyOf(row);
+   requireThat(!seen.has(key),context+'mailbox, type and item repeat. Use a single result per key.');
+   seen.add(key);
+   const {kind,status,expected,observed,skipped_items:skips}=row;
+   if(kind==='folder'){
+     requireThat(validCount(expected)&&(observed===null||validCount(observed))&&(skips===null||validCount(skips)),context+'invalid or unsafe folder count.');
+   }else{
+     requireThat(safeLabel(expected)&&expected!=='MISSING_ALIAS'&&(observed===null||safeLabel(observed)),context+'use valid alias targets. MISSING_ALIAS represents observed absence only.');
+   }
+   requireThat(['matched','unverified','review skips','exception'].includes(status),context+'unknown status.');
+   // Check consistency of claimed status only. Raw coverage evidence is not in the report.
+   if(status!=='unverified'){
+     requireThat(data.same_cutoff&&observed!==null,context+'status conflicts with a missing observation or cutoff.');
+     if(status==='matched')requireThat(expected===observed&&(kind==='alias'||skips===0),context+'match conflicts with values or skips.');
+     if(status==='exception')requireThat(expected!==observed,context+'exception conflicts with recorded values.');
+     if(status==='review skips')requireThat(kind==='folder'&&expected===observed&&skips!==0,context+'skip review conflicts with recorded values.');
+   }
+ }
+ return data;
+}
+function compareReports(earlier,later){
+ const prior=new Map(earlier.findings.map(r=>[keyOf(r),r]));
+ const next=new Map(later.findings.map(r=>[keyOf(r),r]));
+ const keys=new Set([...prior.keys(),...next.keys()]);
+ const entries=[];
+ for(const k of keys){
+   const a=prior.get(k),b=next.get(k),row=b||a;
+   let flag;
+   if(!b)flag='missing';
+   else if(!a)flag='added';
+   else if(a.expected!==b.expected)flag='basis';
+   else if(b.status!=='matched')flag=a.status==='matched'?'regressed':'open';
+   else if(a.status!=='matched')flag='improved';
+   else flag='steady';
+   entries.push({a,b,row,flag});
+ }
+ const rank=['missing','regressed','basis','open','added','improved','steady'];
+ entries.sort((l,r)=>rank.indexOf(l.flag)-rank.indexOf(r.flag)||(keyOf(l.row)<keyOf(r.row)?-1:1));
+ return entries;
+}
+const attention=x=>!['steady','improved'].includes(x.flag);
+
+/* Browser controls and a fictional example. All imported text goes through textContent. */
+const el=id=>document.getElementById(id);
+const exampleA={same_cutoff:true,findings:[
+ {mailbox:'M07',kind:'folder',item:'F11',expected:98,observed:98,skipped_items:1,status:'review skips'},
+ {mailbox:'M07',kind:'alias',item:'A02',expected:'M07',observed:'M03',status:'exception'},
+ {mailbox:'M07',kind:'folder',item:'F09',expected:33,observed:32,skipped_items:0,status:'exception'},
+ {mailbox:'M08',kind:'folder',item:'F03',expected:20,observed:20,skipped_items:0,status:'matched'},
+ {mailbox:'M08',kind:'alias',item:'A12',expected:'M08',observed:'M08',status:'matched'}
+]};
+const exampleB={same_cutoff:true,findings:[
+ {mailbox:'M07',kind:'alias',item:'A02',expected:'M07',observed:'M07',status:'matched'},
+ {mailbox:'M07',kind:'folder',item:'F09',expected:32,observed:32,skipped_items:0,status:'matched'},
+ {mailbox:'M08',kind:'folder',item:'F03',expected:20,observed:null,skipped_items:0,status:'unverified'},
+ {mailbox:'M08',kind:'alias',item:'A12',expected:'M08',observed:'M08',status:'matched'}
+]};
+const decisions={
+ missing:['Missing from recheck','Find the row or document why it left the batch. Its earlier status is still relevant.'],
+ added:['New in recheck','Confirm that the earlier file covered this item or explain why the scope grew.'],
+ basis:['Expected value changed','Confirm the mapping or approved exclusions before relying on the new status.'],
+ regressed:['No longer matched','Check the latest evidence for an item that previously matched.'],
+ open:['Still unresolved','Compare the two observations and check the coverage behind the latest status.'],
+ improved:['Now matching','The expected value stayed the same. Keep the evidence that explains the change.'],
+ steady:['Still matching','The two reported matches share the same expected value.']
+};
+const labels={matched:['Matched','ok'],exception:['Exception','bad'],unverified:['Unverified',''], 'review skips':['Review skips','skips']};
+const names=['before','after'],infos=['firstInfo','lastInfo'];
+const cache=[null,null],pending=[false,false],version=[0,0],fault=['',''];
+let current=[],page=0;
+const perPage=20,printLimit=250;
+function item(tag,cls,text){
+ const n=document.createElement(tag);
+ if(cls)n.className=cls;
+ if(text!==undefined)n.textContent=String(text);
+ return n;
+}
+function cell(row,side){
+ const c=item('div');
+ c.append(item('span','tiny',side));
+ if(!row){c.append(item('span','state gap','No row'));return c}
+ const [state,cls]=labels[row.status];
+ c.append(item('span','state '+cls,state));
+ function measure(title,value){
+  const n=item('span','subtle',title+' ');
+  n.append(item('bdi','',value===null?'Unknown':value==='MISSING_ALIAS'?'Alias absent':value));
+  c.append(n);
+ }
+ measure('Expected',row.expected);
+ measure('Observed',row.observed);
+ if(row.kind==='folder')measure('Skips',row.skipped_items);
+ return c;
+}
+function showRow(r){
+ const div=item('article','row'+(attention(r)?'':' good')),id=item('div','ident');
+ const k=item('strong');
+ k.append(item('bdi','',r.row.mailbox),' / ',item('bdi','',r.row.item));
+ id.append(k,item('span','subtle',r.row.kind==='folder'?'Folder':'Alias'));
+ const [reason,body]=decisions[r.flag],desc=item('div','finding');
+ desc.append(item('strong','',reason),item('span','subtle',body));
+ div.append(id,cell(r.a,'Earlier'),cell(r.b,'Recheck'),desc);
+ return div;
+}
+function showPage(all=false){
+ const filter=el('view').value;
+ const filtered=all||filter==='all'?current:current.filter(r=>filter==='attention'?attention(r):r.flag===filter);
+ const first=all?0:page*perPage, last=all?filtered.length:Math.min(first+perPage,filtered.length);
+ const selected=filtered.slice(first,last);
+ el('rows').replaceChildren(...selected.map(showRow));
+ el('empty').hidden=selected.length>0;
+ el('range').textContent=(selected.length?((first+1)+'–'+last+' of '):'')+filtered.length+' checks';
+ el('pager').hidden=all||filtered.length<=perPage;
+ el('prev').disabled=first===0;
+ el('next').disabled=last===filtered.length;
+ el('page').textContent='Page '+(page+1)+' of '+Math.ceil(filtered.length/perPage);
+}
+function summary(a,b,sample){
+ current=compareReports(a,b);
+ const count=flag=>current.filter(r=>r.flag===flag).length;
+ const n=current.filter(attention).length,missing=count('missing'),added=count('added');
+ el('origin').textContent=sample?'Fictional example · Two runs':'Your selected files · Two runs';
+ el('report').textContent=sample?'One problem row disappeared':'Mailbox report comparison';
+ el('lead').textContent=sample?'F11 had a skipped item. The new file has no F11 row. Check whether F11 was intentionally removed.':
+  a.findings.length+' earlier · '+b.findings.length+' in recheck · '+missing+' missing · '+added+' added';
+ el('nReview').textContent=n;
+ el('nFixed').textContent=count('improved');
+ el('nSame').textContent=count('steady');
+ el('nBoth').textContent=current.length;
+ const warnings=[];
+ if(!a.same_cutoff||!b.same_cutoff)warnings.push('At least one run lacks aligned cutoff times. Investigate the timing before interpreting any status change.');
+ if(current.length===missing+added)warnings.push('No checks share an exact key. Confirm that these reports belong together.');
+ else if(count('steady')+count('open')===current.length&&a.same_cutoff===b.same_cutoff&&
+  current.every(({a:x,b:y})=>x.status===y.status&&x.observed===y.observed&&x.skipped_items===y.skipped_items)){
+   warnings.push('Both files report identical values and statuses. Make sure a later run was actually performed.');
+ }
+ if(current.length>printLimit)warnings.push('Printing the full list is limited to 250 checks. The on-screen comparison includes every check.');
+ el('warning').textContent=warnings.join(' ');
+ el('print').disabled=current.length>printLimit;
+ el('filtersummary').textContent='All '+current.length+' distinct checks. Screen filters do not apply to this copy.';
+ const cutoffText=v=>v.same_cutoff?'aligned':'unknown or different';
+ el('cutoffs').textContent='Cutoffs within each run — earlier '+cutoffText(a)+', recheck '+cutoffText(b)+'. The actual dates are not stored here.';
+ el('view').value='all';page=0;showPage();
+ el('panel').hidden=false;el('blank').hidden=true;
+}
+function forget(){
+ current=[];page=0;
+ el('panel').hidden=true;
+ el('blank').hidden=false;
+ el('rows').replaceChildren();
+ for(const id of ['origin','report','lead','warning','nReview','nFixed','nSame','nBoth','range','cutoffs','filtersummary'])el(id).textContent='';
+ el('scope').checked=false;
+}
+function refresh(){
+ const ready=cache.every(Boolean)&&!pending.some(Boolean)&&!fault.some(Boolean);
+ el('scope').disabled=!ready;
+ el('compare').disabled=!ready||!el('scope').checked;
+ el('errors').textContent=fault.filter(Boolean).join(' ');
+ el('note').textContent=pending.some(Boolean)?'Reading the selected file locally…':ready?'Review the run order and scope above before comparing.':cache.some(Boolean)?'Choose the other result to finish the pair.':'';
+}
+function erase(){
+ forget();
+ names.forEach((id,i)=>{
+  version[i]++;pending[i]=false;cache[i]=null;fault[i]='';el(id).value='';
+  el(infos[i]).textContent='No report selected.';
+ });
+ refresh();
+}
+async function take(i){
+ const file=el(names[i]).files[0],token=++version[i];
+ forget();cache[i]=null;fault[i]='';pending[i]=!!file;
+ el(infos[i]).textContent=file?'Reading locally…':'No report selected.';
+ refresh();
+ if(!file)return;
+ try{
+  requireThat(file.size<=LIMIT_BYTES,'Use a file no larger than 3 MiB.');
+  let data;
+  try{data=await file.arrayBuffer()}catch{throw new Error('Could not read the selected file. Choose it again.')}
+  if(token!==version[i])return;
+  const v=parseReport(decodeReport(data));
+  cache[i]=v;
+  el(infos[i]).textContent=v.findings.length+' findings · '+(v.same_cutoff?'aligned cutoffs':'incomplete or different cutoffs');
+ }catch(error){
+  if(token!==version[i])return;
+  fault[i]=(i?'Recheck':'Earlier report')+' — '+error.message;
+  el(infos[i]).textContent='Not loaded.';el(names[i]).value='';
+ }finally{
+  if(token===version[i]){pending[i]=false;refresh()}
+ }
+}
+function demo(){erase();summary(exampleA,exampleB,true)}
+names.forEach((s,i)=>el(s).onchange=()=>take(i));
+el('scope').onchange=()=>{if(!el('scope').checked)forget();refresh()};
+el('compare').onclick=()=>{
+ if(!cache.every(Boolean)||pending.some(Boolean)||!el('scope').checked||fault.some(Boolean))return;
+ summary(cache[0],cache[1],false);
+ el('note').textContent='Comparison ready. Clear both files when you finish.';
+ el('report').focus();
+};
+el('demo').onclick=()=>{demo();el('report').focus()};
+el('clear').onclick=erase;
+el('view').onchange=()=>{page=0;showPage()};
+el('all').onclick=()=>{el('view').value='all';page=0;showPage();el('view').focus()};
+function moveBy(n){
+ page+=n;showPage();el('view').focus();
+}
+el('next').onclick=()=>moveBy(1);
+el('prev').onclick=()=>moveBy(-1);
+el('print').onclick=()=>{if(current.length&&current.length<=printLimit)window.print()};
+window.addEventListener('beforeprint',()=>{
+ if(!current.length)return;
+ if(current.length<=printLimit)showPage(true);
+ else{
+  el('rows').replaceChildren();
+  el('empty').hidden=true;
+  el('filtersummary').textContent='Summary only. More than 250 checks. Use the on-screen comparison to read every row.';
+ }
+});
+window.addEventListener('afterprint',()=>{if(current.length)showPage()});
+window.addEventListener('pagehide',erase);
+window.addEventListener('pageshow',event=>{if(event.persisted)erase()});
+demo();
+</script>
+</body>
+</html>

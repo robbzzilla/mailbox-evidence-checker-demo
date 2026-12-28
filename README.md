@@ -4,6 +4,8 @@ Your source folder has 100 messages. You approved two exclusions and the destina
 
 [Compare the first check, recheck and stale report](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#example-report) using fictional data in your browser. No download or mailbox access is needed.
 
+[Compare two saved checker reports](https://robbzzilla.github.io/mailbox-evidence-checker-demo/compare-reports.html) in the free viewer. It flags rows that disappear, changes to expected values and checks that stop matching. Try the fictional example first. Files stay in your browser.
+
 The 28-second walkthrough below shows the four checks included with the offline checker. The free sample ZIP includes the written report and two of those checks as JSON.
 
 [Watch the walkthrough](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/tag/demo-v1) | [Read the sample report](sample-review.md) | [Download the fictional sample (ZIP)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Evidence-Checker-Fictional-Sample.zip) | [See fictional checker results (PNG)](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox.Evidence.Checker.Preview.png)
