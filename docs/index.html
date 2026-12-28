@@ -4,24 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="author" content="Robert Hampton, Order Reliability Sprint">
-  <meta name="description" content="Prepare folder counts or alias destinations as JSON in your browser using redacted CSV files. Compare migration evidence with the $39 offline checker.">
+  <meta name="description" content="Convert mailbox CSVs to JSON for free in your browser. Compare folder counts and alias destinations with the offline checker for a one-time payment of USD 39.">
   <link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Mailbox Evidence Checker | Folder and Alias CSV Converter">
-  <meta property="og:description" content="Try the free browser converter for folder counts or aliases, or order the $39 offline checker to compare source and target evidence.">
+  <meta property="og:description" content="Convert mailbox CSVs to JSON for free in your browser. Compare folder counts and alias destinations with the offline checker for a one-time payment of USD 39.">
   <meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/">
   <meta property="og:image" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/mailbox-checker-preview.png">
   <meta property="og:image:type" content="image/png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Fictional migration with 98 of 98 items found. Alias A01 points to M02 instead of M01. Free CSV converter and $39 offline Python checker.">
+  <meta property="og:image:alt" content="Fictional migration with 98 of 98 items found. Alias A01 points to M02 instead of M01. Free CSV converter and $39 one-time Python download.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Mailbox Evidence Checker | Folder and Alias CSV Converter">
-  <meta name="twitter:description" content="Try the free browser converter for folder counts or aliases, or order the $39 offline checker to compare source and target evidence.">
+  <meta name="twitter:description" content="Convert mailbox CSVs to JSON for free in your browser. Compare folder counts and alias destinations with the offline checker for a one-time payment of USD 39.">
   <meta name="twitter:image" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/mailbox-checker-preview.png">
-  <meta name="twitter:image:alt" content="Fictional migration with 98 of 98 items found. Alias A01 points to M02 instead of M01. Free CSV converter and $39 offline Python checker.">
+  <meta name="twitter:image:alt" content="Fictional migration with 98 of 98 items found. Alias A01 points to M02 instead of M01. Free CSV converter and $39 one-time Python download.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
   <title>Mailbox Evidence Checker | Folder and Alias CSV Converter</title>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      "@id": "https://robbzzilla.github.io/mailbox-evidence-checker-demo/#order",
+      "name": "Mailbox Migration Evidence Checker",
+      "alternateName": "Mailbox Evidence Checker",
+      "description": "Offline Python checker for comparing mailbox folder counts and alias destinations. One-time download for internal use by one organization.",
+      "offers": {
+        "@type": "Offer",
+        "name": "One-time purchase of the offline checker",
+        "url": "https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker",
+        "priceCurrency": "USD",
+        "price": "39.00",
+        "availability": "https://schema.org/InStock"
+      }
+    }
+  </script>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172631; background: #eef4f4; }
     * { box-sizing: border-box; }
@@ -95,8 +113,7 @@
     #ex-status[data-error] { background: #fff2ed; }
     #ex-pair { background: #114743; color: #fff; }
     a { color: #114743; }
-    .next-step { margin-top: 1.25rem; padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c9d7d9; border-radius: .8rem; background: #fff; }
-    #client-work { overflow-wrap: anywhere; }
+    .next-step { overflow-wrap: anywhere; margin-top: 1.25rem; padding: clamp(1rem, 4vw, 1.75rem); border: 1px solid #c9d7d9; border-radius: .8rem; background: #fff; }
     .next-step h2 { font-size: 1.25rem; margin: 0; }
     .order-link { display: inline-block; padding: .55rem .85rem; border-radius: .35rem; background: #114743; color: #fff; font-weight: 650; text-decoration: none; }
     .order-link:hover { background: #08332f; text-decoration: underline; }
@@ -124,7 +141,7 @@
       <div>
         <h1>Mailbox Evidence Checker</h1>
         <p class="lead">Compare folder counts and alias destinations after a mailbox migration. See what matches, which items need attention and where the reports leave gaps.</p>
-        <p class="terms">One-time purchase for one organization’s internal use. Runs offline with Python 3.11 or later.</p>
+        <p class="terms"><a href="#converter">Convert CSV to JSON for free</a> in your browser. The offline checker costs <strong>$39 once</strong> for one organization’s internal use and requires Python 3.11 or later.</p>
         <div class="actions">
           <a class="order-link" href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github_pages&amp;utm_medium=demo&amp;utm_campaign=mailbox-checker">Buy the checker for $39</a>
           <a href="#client-work">Migrating mail for clients?</a>
@@ -227,7 +244,7 @@
     <form id="converter" aria-labelledby="converter-title">
       <h2 id="converter-title">Free mailbox CSV converter</h2>
       <p>Convert a redacted CSV of folder counts or alias destinations to JSON. Microsoft 365 admins can use this converter free at work. It runs in your browser without an upload, sign-in or tenant connection.</p>
-      <p class="terms">By Robert Hampton · Order Reliability Sprint. The separate $39 offline checker compares the records and reports findings.</p>
+      <p class="terms">By Robert Hampton · Order Reliability Sprint. The optional offline checker costs $39 once. It compares the records and reports findings.</p>
       <details id="ja" lang="ja">
         <summary>日本語ガイド　架空のデータで試す</summary>
         <p>メール移行前後のフォルダー別件数を、ブラウザー内で CSV から JSON に変換します。変換は無料です。ファイルの送信やログインは不要です。</p>
@@ -292,7 +309,7 @@
       <textarea id="json" readonly spellcheck="false"></textarea>
     </form>
     <section id="order" class="next-step" aria-labelledby="review-heading">
-      <h2 id="review-heading">Mailbox Evidence Checker · $39</h2>
+      <h2 id="review-heading">Mailbox Migration Evidence Checker · $39 once</h2>
       <p>Use the generated JSON with the offline checker to compare folder counts or alias destinations and flag missing evidence. The license covers internal use by one organization.</p>
       <p>The <a href="#sign-off-kit">Mailbox Migration Sign-Off Kit</a> and the <a href="https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-sharepoint-migration-sign-off-bundle">Mailbox &amp; SharePoint Migration Sign-Off Bundle</a> already include this checker. Choose the standalone purchase if you only need the checker.</p>
       <p>Moving off Amazon WorkMail? <a href="workmail-alias-worksheet.html">Prepare a free alias worksheet</a>. <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/sample-review.md#review-an-amazon-workmail-cutover">See a fictional WorkMail cutover</a> and how the checker distinguishes a stale comparison from a mismatch at the same cutoff.</p>
