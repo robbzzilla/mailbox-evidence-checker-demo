@@ -6,13 +6,29 @@ const { test } = require("node:test");
 const vm = require("node:vm");
 
 const html = readFileSync(path.join(__dirname, "../docs/index.html"), "utf8");
-const page = {
-  document: { querySelector: () => ({ addEventListener() {} }) },
-  location: { hash: "" },
-  window: { addEventListener() {} },
-};
-vm.runInNewContext(html.split("<script>")[1].split("</script>")[0], page);
-const { convert, evidenceGap, pairExchange } = page;
+function converterPage() {
+  const fields = new Map();
+  function field(selector) {
+    if (!fields.has(selector)) {
+      const listeners = {};
+      fields.set(selector, {
+        value: "", files: [], dataset: {}, setAttribute() {},
+        addEventListener(name, run) { listeners[name] = run; },
+        click() { listeners.click(); },
+        requestSubmit() { listeners.submit({ preventDefault() {} }); },
+      });
+    }
+    return fields.get(selector);
+  }
+  const page = {
+    document: { querySelector: field, querySelectorAll: () => [], getElementById: id => field("#" + id) },
+    location: { hash: "" },
+    window: { addEventListener() {} },
+  };
+  vm.runInNewContext(html.split("<script>")[1].split("</script>")[0], page);
+  return { ...page, field };
+}
+const { convert, evidenceGap, pairExchange } = converterPage();
 const folders = "mailbox,item,coverage_confirmed,source_count,approved_exclusions,target_count,skipped_items";
 const aliases = "mailbox,item,coverage_confirmed,expected_target,observed_target";
 const when = "2026-11-11T18:00:00Z";
@@ -64,4 +80,50 @@ test("missing or different cutoffs take precedence over individual gaps", () => 
   assert.match(evidenceGap(convert(csv, when.replace("Z", ".000001Z"), same)), /different/);
   assert.throws(() => convert(csv, when.replace("Z", ".0000001Z"), same), /microseconds/);
   assert.match(evidenceGap(convert(csv, when.replace("Z", ".0000000Z"), same)), /1 of 2/);
+});
+
+test("examples protect custom cutoffs, selected files and edits to a sample", () => {
+  const { field, window } = converterPage();
+  const input = field("#csv"), source = field("#source"), target = field("#target");
+  let confirmations = 0;
+  window.confirm = () => { confirmations++; return false; };
+  source.value = "2026-12-01T00:00:00Z";
+  field("#example").click();
+  assert.equal(source.value, "2026-12-01T00:00:00Z");
+  assert.equal(input.value, "");
+  source.value = "";
+  target.value = same;
+  field("#ja-example").click();
+  assert.equal(input.value, "");
+  target.value = "";
+  field("#example").click();
+  field("#alias-example").click();
+  assert.equal(confirmations, 2);
+  const aliases = input.value;
+  target.value = "";
+  field("#ja-example").click();
+  assert.equal(input.value, aliases);
+  assert.equal(target.value, "");
+  target.value = same;
+  field("#file").files = [{}];
+  field("#example").click();
+  assert.equal(input.value, aliases);
+  assert.equal(confirmations, 4);
+  window.confirm = () => true;
+  field("#example").click();
+  assert.notEqual(input.value, aliases);
+});
+
+test("the Japanese folder example spans midnight and keeps the unknown count blank", () => {
+  const { field } = converterPage();
+  field("#ja-example").click();
+  const batch = JSON.parse(field("#json").value);
+  assert.equal(batch.checks[0].item, "受信トレイ");
+  assert.equal(batch.checks[0].skipped_items, 1);
+  assert.equal(batch.checks[1].target_count, null);
+  assert.equal(batch.target_cutoff, "2026-11-12T03:00:00+09:00");
+  assert.match(evidenceGap(batch), /1 of 2 rows/);
+  assert.equal(field("#ja-result").hidden, false);
+  field("#alias-example").click();
+  assert.equal(field("#ja-result").hidden, true);
 });

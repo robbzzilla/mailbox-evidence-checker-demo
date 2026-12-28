@@ -100,17 +100,25 @@
     .next-step h2 { font-size: 1.25rem; margin: 0; }
     .order-link { display: inline-block; padding: .55rem .85rem; border-radius: .35rem; background: #114743; color: #fff; font-weight: 650; text-decoration: none; }
     .order-link:hover { background: #08332f; text-decoration: underline; }
+    #ja { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: .55rem; background: #eff8f6; color: #163e39; overflow-wrap: anywhere; }
+    #ja summary { line-height: 1.65; }
+    #ja p { font-size: .95rem; line-height: 1.8; }
+    #ja p:last-child { margin-bottom: 0; }
+    #ja-example { background: #114743; color: #fff; }
+    #ja-result { border-left: .2rem solid #1c6b63; padding-left: .8rem; }
+    #ja-result strong { display: block; }
   </style>
 </head>
 <body>
   <main>
     <nav aria-label="Migration guides">
       <span class="brand"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="2" y="5" width="22" height="16" rx="3"/><path d="m3 7 10 7 10-7"/></svg>Mail migration</span>
-      <a href="#exchange">Pair Exchange reports</a>
-      <a href="workmail-alias-worksheet.html">Pair WorkMail aliases</a>
+      <a href="#exchange">Exchange reports</a>
+      <a href="workmail-alias-worksheet.html">WorkMail aliases</a>
       <a href="#converter">Free CSV converter</a>
+      <a href="#ja" lang="ja" aria-label="日本語ガイド">日本語</a>
       <a href="#aliases">Alias CSV format</a>
-      <a href="sharepoint-retry.html">SharePoint retry example</a>
+      <a href="sharepoint-retry.html">SharePoint retry</a>
     </nav>
     <div class="intro">
       <div>
@@ -220,6 +228,18 @@
       <h2 id="converter-title">Free mailbox CSV converter</h2>
       <p>Convert a redacted CSV of folder counts or alias destinations to JSON. Microsoft 365 admins can use this converter free at work. It runs in your browser without an upload, sign-in or tenant connection.</p>
       <p class="terms">By Robert Hampton · Order Reliability Sprint. The separate $39 offline checker compares the records and reports findings.</p>
+      <details id="ja" lang="ja">
+        <summary>日本語ガイド　架空のデータで試す</summary>
+        <p>メール移行前後のフォルダー別件数を、ブラウザー内で CSV から JSON に変換します。変換は無料です。ファイルの送信やログインは不要です。</p>
+        <button type="button" id="ja-example">サンプルの2行を変換</button>
+        <p id="ja-result" hidden>
+          <strong>2行を変換しました。</strong> <a href="#json">JSON を見る</a>　<a href="#download">保存ボタンへ（Download JSON）</a>
+        </p>
+        <p><strong>この例の見方</strong>　受信トレイは100件から承認済みの除外2件を引いた98件が移行先にあります。件数は合っていても、スキップされた1件が除外対象かを確認してください。保存用フォルダーは移行先の件数が空欄なので、判定は保留です。</p>
+        <p><strong>自分の CSV を使うとき</strong>　<a href="#header">列名と順序</a>を確認し、個人名やメールアドレスは M01 などの仮のコードに置き換えます。両方のレポートで同じ対象には同じコードを使ってください。文字コードが Windows-31J の場合は、<a href="#file-encoding">CSV file encoding</a> で「Japanese」を選びます。</p>
+        <p>移行元と移行先の集計時点が同じ瞬間を指すか確認します。サンプルの11月11日18時（UTC）は、日本時間では翌日の午前3時です。時刻が不明なら空欄にしてください。対象範囲を確認できた行だけ <code>coverage_confirmed</code> を <code>true</code> にして、「Convert to JSON」を押します。</p>
+        <p><a href="#order">照合用の英語版ツール（39米ドル）</a>は別売りです。1組織内で使える買い切り版で、実行には Python 3.11 以上が必要です。</p>
+      </details>
       <div class="actions" style="margin: 0 0 1rem">
         <button id="example" type="button">Try fictional folders</button>
         <button id="alias-example" type="button">Try fictional aliases</button>
@@ -347,6 +367,7 @@ Where did you find this offer? (optional):</textarea>
     const inputName = document.querySelector("#input-name");
     const status = document.querySelector("#status");
     let pendingRead = null;
+    const jaResult = document.querySelector("#ja-result");
 
     function parseCsv(input) {
       const csv = input.replace(/^\uFEFF/, "");
@@ -527,13 +548,15 @@ Where did you find this offer? (optional):</textarea>
         exStatus.textContent = error.message;
       }
     }
-    function openGuide() {
-      if (location.hash === "#exchange") exchange.open = true;
-      if (location.hash === "#aliases") document.querySelector("#aliases").open = true;
+    function openGuide(hash) {
+      const guide = document.getElementById(hash.slice(1));
+      if (guide?.tagName === "DETAILS") guide.open = true;
     }
-    openGuide();
-    window.addEventListener("hashchange", openGuide);
-    document.querySelector("#pair-link").addEventListener("click", () => { exchange.open = true; });
+    openGuide(location.hash);
+    window.addEventListener("hashchange", () => openGuide(location.hash));
+    for (const link of document.querySelectorAll('a[href^="#"]')) {
+      link.addEventListener("click", () => openGuide(link.hash));
+    }
     exchange.addEventListener("input", () => {
       resetDraft();
       warnIfCopied();
@@ -580,6 +603,7 @@ Where did you find this offer? (optional):</textarea>
 
     function clearOutput() {
       output.value = "";
+      jaResult.hidden = true;
       download.disabled = true;
       buyChecker.hidden = true;
       status.textContent = "";
@@ -653,17 +677,27 @@ Where did you find this offer? (optional):</textarea>
 
     const folderExample = `${columns.join(",")}\nM01,F02,true,100,2,98,1\nM02,"F03, Archive",false,42,0,,`;
     const aliasExample = `${aliasColumns.join(",")}\nM01,A01,true,M01,M02\nM01,A02,true,M01,MISSING_ALIAS\nM02,A03,false,M02,`;
+    const jaExample = `${columns.join(",")}\nM01,受信トレイ,true,100,2,98,1\nM01,保存用,false,42,0,,`;
+    const demoSource = "2026-11-11T18:00:00Z";
+    const demoTarget = csv => csv === jaExample ? "2026-11-12T03:00:00+09:00" : "2026-11-11T12:00:00-06:00";
     function loadExample(example) {
-      if (csvInput.value && ![folderExample, aliasExample].includes(csvInput.value) &&
-          !window.confirm("Replace the current CSV and cutoffs with fictional data?")) return;
+      const csv = csvInput.value;
+      const unchanged = [folderExample, aliasExample, jaExample].includes(csv) &&
+        source.value === demoSource && target.value === demoTarget(csv);
+      const replace = pendingRead || file.files.length || (!unchanged && (csv || source.value || target.value));
+      if (replace && !window.confirm(example === jaExample
+        ? "入力中の CSV と集計時点をサンプルに置き換えますか？"
+        : "Replace the current CSV and cutoffs with fictional data?")) return;
       pendingRead = null;
       file.value = "";
       detachDraft();
       csvInput.value = example;
-      source.value = "2026-11-11T18:00:00Z";
-      target.value = "2026-11-11T12:00:00-06:00";
+      source.value = demoSource;
+      target.value = demoTarget(example);
       form.requestSubmit();
+      if (example === jaExample && output.value) jaResult.hidden = false;
     }
+    document.querySelector("#ja-example").addEventListener("click", () => loadExample(jaExample));
     document.querySelector("#example").addEventListener("click", () => loadExample(folderExample));
     document.querySelector("#alias-example").addEventListener("click", () => loadExample(aliasExample));
 
