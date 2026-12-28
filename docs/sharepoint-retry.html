@@ -4,9 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SharePoint migration sign-off | Reading an SPMT retry</title>
-<meta name="description" content="Trace a failed SharePoint file through an SPMT retry. Compare source IDs, spot an extra file and download the fictional inventory and ItemReport CSVs.">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="Trace a SharePoint file through an SPMT retry. Download the fictional CSVs, evidence and client summary for free. The offline app for your own reports is $99 USD.">
 <link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-retry.html">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Did the SharePoint migration retry fix it?">
+<meta property="og:description" content="Trace a file through two SPMT reports. Download the fictional CSVs, evidence and client summary for free. Check the limits of the $99 offline app.">
+<meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/sharepoint-retry.html">
+<meta property="og:image" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/previews/sharepoint-retry.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="Fictional SPMT reports show Budget.xlsx failing in round 0 and succeeding in round 1 under the same source ID, 102.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image:alt" content="Fictional SPMT reports show Budget.xlsx failing in round 0 and succeeding in round 1 under the same source ID, 102.">
 <style>
 :root{--ink:#172e38;--dim:#445e68;--edge:#cbd9d8;--a:#006558;--sea:#daefe7;--paper:#fbfcf8;--soft:#f1f6f3;--br:#e1e8e3;--rust:#913b22;--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}
@@ -65,15 +77,32 @@ h1{font:500 clamp(2.5rem,5.4vw,4.25rem)/1.055 Georgia,serif;letter-spacing:-.047
 h2{font-size:1.3rem;line-height:1.28}code{font-family:var(--mono);font-size:.9em;overflow-wrap:anywhere}
 .note{background:#edf3ef;border:1px solid #d3dfd9;border-radius:12px;padding:clamp(1.1rem,2.6vw,1.8rem);display:grid;grid-template-columns:1fr 1fr;gap:2rem}
 .note p{font-size:.968rem;margin:.6rem 0}.note p:last-child{margin-bottom:0}
-#get{display:flex;flex-wrap:wrap;gap:.5rem}
-#get a{display:inline-flex;align-items:center;justify-content:center;background:white;border:1px solid #a8c4b9;color:#055847;text-decoration:none;border-radius:7px;font:600 .86rem var(--mono);padding:.68rem;min-height:44px}
-#get a:hover{border-color:var(--a);background:var(--sea)}
+.downloads{display:flex;flex-wrap:wrap;gap:.5rem}
+.downloads a{display:inline-flex;align-items:center;justify-content:center;background:white;border:1px solid #a8c4b9;color:#055847;text-decoration:none;border-radius:7px;font:600 .86rem var(--mono);padding:.68rem;min-height:44px}
+.downloads a:hover{border-color:var(--a);background:var(--sea)}
 .bottom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin:2rem 0;padding-top:1rem;border-top:1px solid var(--edge);font-size:.9rem}
+.package,.order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem;padding:clamp(1.1rem,2.6vw,1.8rem)}
+.package{border-top:1px solid var(--edge);padding-top:1.6rem;margin-top:1.5rem}
+.package p,.order p{margin:.6rem 0 0;font-size:.97rem}
+.order{border-radius:12px;background:#103744;color:white;align-items:center}
+.order .eyebrow{color:#a4dfcd;font-size:.78rem;margin:0 0 .5rem}
+.order h2{font:500 clamp(1.5rem,3vw,2rem)/1.15 Georgia,serif;letter-spacing:-.02em}
+.order a{color:#b8f7e5}.order a:focus-visible{outline-color:white}
+.order .buy{display:inline-flex;align-items:center;justify-content:center;min-height:46px;text-align:center;font-weight:700;color:#103744;background:#b8f7e5;border-radius:8px;padding:.73rem 1.2rem;text-decoration:none}
+.order a:hover{text-decoration:underline}
+.order .buy:hover{background:white;text-decoration:none}
+.price{justify-self:end;text-align:right}.price p{font-size:.9rem;color:#def1ed}
+.note .eyebrow{font-size:.75rem;margin:0 0 .5rem}
+.outputs details{margin-top:.75rem}.outputs summary{font-weight:600;color:var(--a);text-decoration:underline;text-underline-offset:.18em}
+.outputs pre{white-space:pre-wrap;overflow-wrap:anywhere;font: .895rem/1.6 var(--mono);padding:.9rem;background:white;border-left:3px solid var(--a);margin-bottom:0}
+[hidden]{display:none!important}
+@media(max-width:900px){.package,.order{grid-template-columns:minmax(0,1fr);gap:1.1rem}.price{justify-self:start;text-align:left}}
+@supports(grid-template-rows:subgrid){@media(min-width:901px){.note>div{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:subgrid;grid-row:span 5;row-gap:0;align-items:start}}}
 @media(max-width:1080px){.board{grid-template-columns:minmax(0,1.6fr) minmax(18rem,1fr)}.list{padding:.5rem}.doc{display:none}.file{font-size:.88rem;padding:.68rem}.status{font-size:.78rem}.names{font-size:.695rem}.row{gap:.8rem}.switch button{padding:.6rem .8rem}}
 @media(max-width:900px){.jump{display:inline-flex;font-size:.9rem;align-items:center;min-height:44px}.trace .jump{color:#b8f7e5;margin-top:.65rem}.board,.note{grid-template-columns:minmax(0,1fr)}.trace{border-radius:0 0 14px 14px}.events{display:flex;flex-wrap:wrap;column-gap:2rem}.event:not(:last-child):after{display:none}.doc{display:inline-flex}.row{gap:1rem}.note{gap:1.5rem}.meter{display:none}.total{width:100%;justify-content:space-between}}
 @media(max-width:640px){.slab{width:92%}.top{font-size:.85rem}.top span{font-size:.65rem}.hero{padding-bottom:1.3rem}.eyebrow{font-size:.69rem}.switch{width:100%;grid-template-columns:repeat(3,1fr);padding:3px}.switch button{font-size:.86rem;padding:.4rem .16rem}.index{display:block;margin:0 0 .15rem}.file{grid-template-columns:1fr 1fr;gap:.3rem;padding:.6rem .72rem}.doc,.names{display:none}.file em{display:inline;font:600 .72rem var(--mono);color:#4b666e}.filename{font-size:.97rem}.status{grid-column:2;grid-row:1;justify-self:end}.total{gap:.3rem;font-size:.87rem}.total .jump{font-size:.82rem}.total b{font-size:1rem}.meter i{width:.92rem}.trace h2{font-size:1.8rem}.events{display:grid;gap:.9rem}.caption{margin-bottom:1.6rem}.note p,.caption,.trace p{font-size:.94rem}.bottom{align-items:flex-start;flex-direction:column}}
 @media(max-width:369px){.total{flex-wrap:wrap}.meter{display:none}.file{padding:.55rem .42rem}.switch button{font-size:.8rem}.status{font-size:.73rem}.filename{font-size:.9rem}.row{gap:.75rem}.top span{font-size:.6rem}.top{gap:.4rem}}
-@media print{.top,.switch,#get,.bottom,.jump{display:none}.trace{background:white;color:#111;border:1px solid #444}.trace :is(p,b,small,.tag,strong){color:#111}.file{padding:.38rem}.hero{padding:1rem 0}.status{border:1px solid currentColor}.note{break-inside:avoid}.caption{margin-bottom:1rem}}
+@media print{.top,.switch,.note,.order,.bottom,.jump{display:none}.trace{background:white;color:#111;border:1px solid #444}.trace :is(p,b,small,.tag,strong){color:#111}.file{padding:.38rem}.hero{padding:1rem 0}.status{border:1px solid currentColor}.note{break-inside:avoid}.caption{margin-bottom:1rem}}
 </style>
 </head>
 <body>
@@ -106,29 +135,60 @@ h2{font-size:1.3rem;line-height:1.28}code{font-family:var(--mono);font-size:.9em
   </div>
   <p class="caption" id="takeaway"></p>
  </section>
- <section class="note" aria-label="Reproduce this example">
+ <section class="note" id="samples" aria-label="Download the fictional example" hidden>
   <div>
+   <p class="eyebrow">Source files</p>
    <h2>Check the rows yourself</h2>
    <p id="source"></p>
-   <div id="get"></div>
-   <p>These small CSVs contain fictional records. The walkthrough accepts no uploads. The downloads follow the selected example.</p>
+   <div class="downloads" id="get"></div>
+   <p>Switch examples above to change the files. All names and paths are fictional. This page takes no uploads.</p>
+  </div>
+  <div class="outputs">
+   <p class="eyebrow">Free sample results</p>
+   <h2>See what the app exports</h2>
+   <p id="finding"></p>
+   <div class="downloads" id="exports"></div>
+   <details>
+    <summary>Read the client summary</summary>
+    <pre id="brief"></pre>
+   </details>
+  </div>
+ </section>
+ <section class="package" aria-label="Before you sign off">
+  <div>
+   <h2>What the reports can tell you</h2>
+   <p>Start with an independent inventory. Match source, destination and file name against full <code>ItemReport</code> files. A failures-only report leaves out the successes. Confirm the status vocabulary with the migration owner. This example uses <code>Success</code>.</p>
+   <p><a href="https://learn.microsoft.com/en-us/sharepointmigration/using-the-sharepoint-migration-tool-reports#item-report">Read Microsoft’s report field definitions</a></p>
   </div>
   <div>
-   <h2>Before you sign off</h2>
-   <p>Start with an independent inventory. Match source, destination and file name against full <code>ItemReport</code> files. A failures-only report leaves out the successes. Confirm the status vocabulary with the migration owner.</p>
-   <p>This example uses <code>Success</code>, one task and one migration job. Review different task or job IDs separately. The owner still needs to verify target content and permissions.</p>
-   <p><a href="https://learn.microsoft.com/en-us/sharepointmigration/using-the-sharepoint-migration-tool-reports#item-report">Read Microsoft’s report field definitions</a></p>
+   <h2>Will your files fit?</h2>
+   <p>Compare one task ID and one migration job ID at a time. The inventory can contain up to 20,000 data rows and 10 MB. The same limits apply to all selected reports combined.</p>
+   <p>The owner still needs to verify the files and permissions at the destination before signing off.</p>
+  </div>
+ </section>
+ <section class="order" aria-labelledby="offline">
+  <div>
+   <p class="eyebrow">Offline browser app</p>
+   <h2 id="offline">SharePoint Migration Sign-Off</h2>
+   <p>Unzip the app and open <code>index.html</code> to check your own CSVs on your device. Export a record of each finding and a separate client summary.</p>
+   <p><a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#sharepoint-migration-sign-off">Review scope and limits</a></p>
+  </div>
+  <div class="price">
+   <a class="buy" href="https://order-reliability-sprint-shop.fourthwall.com/products/sharepoint-migration-sign-off?utm_source=github_pages&amp;utm_medium=walkthrough&amp;utm_campaign=sharepoint_retry">View on Fourthwall · $99 USD</a>
+   <p>One-time purchase for one team’s internal use.<br>Fourthwall emails the download.</p>
   </div>
  </section>
  <footer class="bottom">
   <a href="./">Try the mailbox CSV converter</a>
-  <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#sharepoint-migration-sign-off">SharePoint Migration Sign-Off · Scope and limits →</a>
+  <a href="https://robbzzilla.github.io/order-reliability-sprint/downloads.html#sharepoint">Compare migration downloads →</a>
  </footer>
 </main>
 <script>
 "use strict";
 // Values observed in three fixed teaching examples. No customer data or upload path.
 const sample = {"files":["Source,Destination,File name\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Forecast.xlsx\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Approvals.pdf\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Notes.txt\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Archive.zip","Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID,Message\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Forecast.xlsx,Success,demo-job,R0,demo-task,101,201,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx,Failed,demo-job,R0,demo-task,102,,Upload failed","Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID,Message\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx,Success,demo-job,R1,demo-task,102,202,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Approvals.pdf,Failed,demo-job,R1,demo-task,103,,Source unavailable\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Notes.txt,Skipped,demo-job,R1,demo-task,104,,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Misc.txt,Success,demo-job,R1,demo-task,106,206,","Source,Destination,File name,Status,Migration job ID,Incremental round,Task ID,Source item ID,Destination item ID,Message\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Budget.xlsx,Success,demo-job,R1,demo-task,999,202,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Approvals.pdf,Failed,demo-job,R1,demo-task,103,,Source unavailable\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Notes.txt,Skipped,demo-job,R1,demo-task,104,,\n\\\\demo\\Finance,https://example.invalid/finance/Documents,Misc.txt,Success,demo-job,R1,demo-task,106,206,"],"results":[["confirmed","failed","missing","missing","missing"],["confirmed","retry","failed","review","missing","extra"],["confirmed","review","failed","review","missing","extra"]]};
+// Precomputed fictional exports only. Each pair follows the same three modes as sample.results.
+const sampleOutputs = [["SharePoint migration evidence — fictional example\r\nExpected inventory files: 5\r\nItem reports supplied: 1\r\nReported success: 1\r\nReported success on retry: 0\r\nReported failure: 1\r\nMissing from report: 3\r\nNeeds review: 0\r\nOutside expected inventory: 0\r\nDisposition: Review the open findings before sign-off.\r\nBasis: Exact source, destination and file matches in the supplied inventory and item report.\r\nThe migration owner verifies the scope and signs off after any separate target checks.\r\nReviewer and revision: ____________________\r\n","\ufeff\"Source\",\"Destination\",\"File name\",\"Finding\",\"Inventory record\",\"Item report records\",\"Latest round\",\"Latest status\",\"Destination item ID\",\"Report message\",\"Review note\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Forecast.xlsx\",\"Reported success\",\"2\",\"1. ItemReport_R0.csv record 2\",\"R0\",\"Success\",\"201\",\"\",\"The supplied report shows a matching success status.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Budget.xlsx\",\"Reported failure\",\"3\",\"1. ItemReport_R0.csv record 3\",\"R0\",\"Failed\",\"\",\"Upload failed\",\"Latest evidence reports a failure.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Approvals.pdf\",\"Missing from report\",\"4\",\"\",\"\",\"\",\"\",\"\",\"No matching item report record.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Notes.txt\",\"Missing from report\",\"5\",\"\",\"\",\"\",\"\",\"\",\"No matching item report record.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Archive.zip\",\"Missing from report\",\"6\",\"\",\"\",\"\",\"\",\"\",\"No matching item report record.\"\r\n"],["SharePoint migration evidence — fictional example\r\nExpected inventory files: 5\r\nItem reports supplied: 2\r\nReported success: 1\r\nReported success on retry: 1\r\nReported failure: 1\r\nMissing from report: 1\r\nNeeds review: 1\r\nOutside expected inventory: 1\r\nDisposition: Review the open findings before sign-off.\r\nBasis: Exact source, destination and file matches in the supplied inventory and item report.\r\nThe migration owner verifies the scope and signs off after any separate target checks.\r\nReviewer and revision: ____________________\r\n","\ufeff\"Source\",\"Destination\",\"File name\",\"Finding\",\"Inventory record\",\"Item report records\",\"Latest round\",\"Latest status\",\"Destination item ID\",\"Report message\",\"Review note\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Forecast.xlsx\",\"Reported success\",\"2\",\"1. ItemReport_R0.csv record 2\",\"R0\",\"Success\",\"201\",\"\",\"The supplied report shows a matching success status.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Budget.xlsx\",\"Reported success on retry\",\"3\",\"1. ItemReport_R0.csv record 3 | 2. ItemReport_R1.csv record 2\",\"R1\",\"Success\",\"202\",\"\",\"A later reported success follows an earlier failure.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Approvals.pdf\",\"Reported failure\",\"4\",\"2. ItemReport_R1.csv record 3\",\"R1\",\"Failed\",\"\",\"Source unavailable\",\"Latest evidence reports a failure.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Notes.txt\",\"Needs review\",\"5\",\"2. ItemReport_R1.csv record 4\",\"R1\",\"Skipped\",\"\",\"\",\"Latest status does not match a confirmed success value.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Archive.zip\",\"Missing from report\",\"6\",\"\",\"\",\"\",\"\",\"\",\"No matching item report record.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Misc.txt\",\"Outside expected inventory\",\"\",\"2. ItemReport_R1.csv record 5\",\"\",\"\",\"\",\"\",\"Check whether this file or destination belongs in the approved inventory.\"\r\n"],["SharePoint migration evidence — fictional example\r\nExpected inventory files: 5\r\nItem reports supplied: 2\r\nReported success: 1\r\nReported success on retry: 0\r\nReported failure: 1\r\nMissing from report: 1\r\nNeeds review: 2\r\nOutside expected inventory: 1\r\nDisposition: Review the open findings before sign-off.\r\nBasis: Exact source, destination and file matches in the supplied inventory and item report.\r\nThe migration owner verifies the scope and signs off after any separate target checks.\r\nReviewer and revision: ____________________\r\n","\ufeff\"Source\",\"Destination\",\"File name\",\"Finding\",\"Inventory record\",\"Item report records\",\"Latest round\",\"Latest status\",\"Destination item ID\",\"Report message\",\"Review note\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Forecast.xlsx\",\"Reported success\",\"2\",\"1. ItemReport_R0.csv record 2\",\"R0\",\"Success\",\"201\",\"\",\"The supplied report shows a matching success status.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Budget.xlsx\",\"Needs review\",\"3\",\"1. ItemReport_R0.csv record 3 | 2. ItemReport_R1_changed.csv record 2\",\"\",\"\",\"\",\"\",\"The file has competing source or destination identifiers.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Approvals.pdf\",\"Reported failure\",\"4\",\"2. ItemReport_R1_changed.csv record 3\",\"R1\",\"Failed\",\"\",\"Source unavailable\",\"Latest evidence reports a failure.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Notes.txt\",\"Needs review\",\"5\",\"2. ItemReport_R1_changed.csv record 4\",\"R1\",\"Skipped\",\"\",\"\",\"Latest status does not match a confirmed success value.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Archive.zip\",\"Missing from report\",\"6\",\"\",\"\",\"\",\"\",\"\",\"No matching item report record.\"\r\n\"\\\\demo\\Finance\",\"https://example.invalid/finance/Documents\",\"Misc.txt\",\"Outside expected inventory\",\"\",\"2. ItemReport_R1_changed.csv record 5\",\"\",\"\",\"\",\"\",\"Check whether this file or destination belongs in the approved inventory.\"\r\n"]];
 const labels = {confirmed:"Matched",retry:"Recovered",failed:"Failed",missing:"Missing",review:"Review",extra:"Outside list"};
 const names = ["inventory.csv","ItemReport_R0.csv","ItemReport_R1.csv","ItemReport_R1_changed.csv"];
 const takeaways = [
@@ -178,6 +238,15 @@ function showRecord(i) {
  reportEvent(1,"R0",file)+(mode ? reportEvent(mode+1,"R1",file) : "")+
  '</div><p class="action"><strong>'+labels[kind]+'.</strong> '+next+'</p><a class="jump" href="#demo">↑ Back to files</a>';
 }
+function offerFile(container, name, text, body, type) {
+ const link = document.createElement("a");
+ link.href = URL.createObjectURL(new Blob([body], {type:type+";charset=utf-8"}));
+ links.push(link.href);
+ link.download = name;
+ link.textContent = "↓ "+text;
+ link.setAttribute("aria-label","Download "+text+" ("+name+")");
+ byId(container).append(link);
+}
 function compare(m) {
  mode = m;
  const results = sample.results[m];
@@ -206,13 +275,21 @@ function compare(m) {
  byId("source").textContent = ["First run only. Compare the inventory with R0.","Two rounds. Find source ID 102 in both reports.","Changed example. Only the retry source ID for Budget.xlsx differs from example 02."][m];
  links.splice(0).forEach(url=>URL.revokeObjectURL(url));
  byId("get").replaceChildren();
+ byId("exports").replaceChildren();
  for(const i of (m ? [0,1,m+1] : [0,1])) {
-  const link = document.createElement("a");
-  link.href=URL.createObjectURL(new Blob([sample.files[i]],{type:"text/csv;charset=utf-8"}));
-  links.push(link.href);link.download=names[i];link.textContent="↓ "+["Inventory","R0","R1","R1 changed"][i];
-  link.setAttribute("aria-label","Download "+names[i]);
-  byId("get").append(link);
+  offerFile("get",names[i],["Inventory","R0","R1","R1 changed"][i],sample.files[i],"text/csv");
  }
+ const [summary, evidence] = sampleOutputs[m];
+ const suffix = ["first-run","retry","changed-id"][m];
+ byId("brief").textContent = summary;
+ byId("finding").textContent = [
+  "Find the three missing files in the evidence CSV, then check the count in the summary.",
+  "Follow Budget.xlsx from record 3 in R0 to record 2 in R1. The summary shows one recovery and omits file paths.",
+  "Budget.xlsx now needs review. The summary shows two items to review and no recoveries."
+ ][m];
+ offerFile("exports","evidence-"+suffix+".csv","Evidence CSV",evidence,"text/csv");
+ offerFile("exports","summary-"+suffix+".txt","Summary TXT",summary,"text/plain");
+ byId("samples").hidden=false;
 }
 modeButtons.forEach((btn,i)=>btn.addEventListener("click",()=>compare(i)));
 compare(1);
