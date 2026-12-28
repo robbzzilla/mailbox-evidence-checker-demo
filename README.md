@@ -87,7 +87,9 @@ Using webmail? [Copy the purchase request template](https://robbzzilla.github.io
 
 ### Prepare folder counts from a spreadsheet
 
-[Download the free converter v2 ZIP](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Folder-Count-Converter-v2.zip) with a fictional CSV and two examples. Use v2 for the commands below. The original ZIP rejects `unknown` and can write timestamps that the checker cannot read.
+[Download the free converter v3 ZIP](https://github.com/robbzzilla/mailbox-evidence-checker-demo/releases/download/demo-v1/Mailbox-Folder-Count-Converter-v3.zip) with a fictional CSV and two examples. Use v3 for the commands below. It checks time-zone components before parsing. The original ZIP also lacks support for `unknown`.
+
+**Verify the original timestamps.** Earlier converters and the cutoff-precision checker can treat a malformed offset like `+00:60` as `+01:00`. Check hand-written JSON and earlier batches against the exports. Ask for corrected evidence if an offset looks wrong. Use `unknown` in the CSV helper or `null` in JSON until verified. [Reproduce the issue in Python](cutoff-checks.md).
 
 Use the free [CSV preparation script](prepare_folder_counts.py) with Python 3.11 or later. Once your administrator has mapped folders, redacted identifiers, and reviewed coverage, save a UTF-8 CSV with these headers. The following rows are fictional.
 

@@ -245,7 +245,7 @@ Mailbox Evidence Checker</a>
 <div class="detailsBody">
 <p>Start from the checker’s sample format or <a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#converter">prepare redacted inputs with the free converter</a>. Use short stable labels like M01 and F02 for mailboxes and folders.</p>
 <p>With Python 3.11 or later and the purchased checker, run <code>python mailbox_review.py --input earlier.json &gt; before-result.json</code> in the checker folder. After the corrections, repeat with <code>python mailbox_review.py --input later.json &gt; after-result.json</code>. Use new file names for each run to avoid overwriting earlier results. Check that both runs completed successfully.</p>
-<p>Compare the two result files above. Reports contain <code>same_cutoff</code> and <code>findings</code>. The actual cutoff times and run identifiers stay outside these reports. Retain them separately and confirm them before comparing.</p>
+<p>Compare the two result files above. Reports contain <code>same_cutoff</code> and <code>findings</code>. The actual cutoff times and run identifiers stay outside these reports. Retain them separately and confirm them before comparing. For older or hand-edited inputs, <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo/blob/main/cutoff-checks.md">check the original offsets</a>. An invalid offset such as <code>+00:60</code> can look like a match.</p>
 <p><strong>Privacy.</strong> This page has no upload endpoint or analytics. Processing happens in memory. Clear both files when finished. Printed copies can contain the labels and counts you supplied. Store or share them only as authorized. External links open separate sites.</p>
 </div></details>
 <section id="tools" aria-labelledby="toolsTitle">
