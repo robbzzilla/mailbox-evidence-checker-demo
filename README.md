@@ -32,12 +32,15 @@ A comparison depends on the administrator supplying complete reports taken at th
 
 For a Google Workspace to Microsoft 365 cutover, I review one batch of up to five mailboxes for **$250 USD**. The written report flags folder count differences, unresolved migration skips, and incorrect alias destinations. It includes one recheck. Delivery is within two business days after written scope approval and receipt of the complete agreed redacted inputs.
 
-If your cutover involves a third-party mailbox you use through Gmail,
-describe how you currently receive mail and which address you send from.
-Google lists January 2027 for removing Gmailify, third-party POP fetching
-on the web, and third-party Send as. Gmail and Google Workspace aliases
-continue to work. Your administrator can use those details to plan live
-delivery checks. [Google's transition timeline](https://support.google.com/mail/answer/17101213?hl=en&stay=)
+**Using another address in Gmail?** Google confirmed on December 16, 2026
+that third-party **Send as** will keep working, including addresses that
+use an external SMTP server. Previously imported mail stays in Gmail.
+
+In January 2027 Google will retire Gmailify and stop Gmail on the web
+from fetching new mail through **Check mail from other accounts** (POP).
+If you use either feature, ask your administrator how you'll receive new
+mail. Provider forwarding is one option. This change alone doesn't require
+moving your old messages. [Google's transition timeline](https://support.google.com/mail/answer/17101213?hl=en&stay=)
 
 The written review is AI-assisted. Before you share records, we agree in writing on permitted tools and how to handle redacted evidence.
 
