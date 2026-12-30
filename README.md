@@ -54,22 +54,21 @@ We agree on the batch, review contact, payment terms, and how to share redacted 
 
 ## Request the offline checker for your team
 
-The one-time **$39 USD** purchase covers the offline Python checker for one organization’s internal use. The ZIP includes setup instructions, fictional inputs, and an expected JSON report. It requires Python 3.11 or later. The bundled sample and demo ran successfully on Windows with Python 3.11, 3.12, and 3.14.
+Use one redacted JSON file to check folder counts, skipped items and alias destinations. The checker runs on your computer with **Python 3.11+**. One **$39 USD** purchase covers internal use by one organization.
 
-Use it after your administrator has exported and normalized mapped folder
-counts, skipped items, and alias destinations at a shared cutoff. The
-checker reads one JSON file locally and requires no mailbox sign-in.
-Use cutoffs that are exact to microseconds or coarser. If the only
-available cutoff is finer, mark it unknown instead of rounding it.
-For a written findings report and one recheck, [request the $250 review](#fixed-price-mailbox-migration-review).
+**[Try the free browser example](https://robbzzilla.github.io/mailbox-evidence-checker-demo/#example-report)**
 
-Moving from Amazon WorkMail? [Pair a redacted alias map with a destination list](https://robbzzilla.github.io/mailbox-evidence-checker-demo/workmail-alias-worksheet.html) for free. This browser worksheet keeps coverage unconfirmed and exports destination-only rows separately.
+**[Buy for $39 on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=readme&utm_campaign=mailbox-checker)**
 
-[See the tested cutover example](sample-review.md#review-an-amazon-workmail-cutover).
+Working on a client's migration? [Check client-use terms first](#use-the-checker-on-client-migrations).
 
-1. Before ordering, [open the two-check sample input](sample-input.json) and [compare the expected findings](sample-result.json). Use the [export checklist](sample-review.md#check-your-export-fields) to see if your reports cover the same fields.
-2. [Buy the $39 offline checker on Fourthwall](https://order-reliability-sprint-shop.fourthwall.com/products/mailbox-migration-evidence-checker?utm_source=github&utm_medium=readme&utm_campaign=mailbox-checker) and use the download link Fourthwall emails after purchase. If you need an invoice or a different delivery method, use the written purchase request below.
-3. Extract the purchased ZIP and open a terminal in its folder. Run `python mailbox_review.py --input sample.json` to check the installation. Compare the output with the four findings in the bundled `sample-result.json`.
+1. **Check your export.** [Open the two-check sample input](sample-input.json) and [compare the expected findings](sample-result.json). Use the [export checklist](sample-review.md#check-your-export-fields) to verify you can provide mapped folders and aliases at one cutoff. Use timestamps precise to microseconds or coarser. Mark finer timestamps unknown instead of rounding them.
+2. **Get the ZIP.** Fourthwall emails the download link after purchase. The ZIP includes setup instructions, fictional inputs and an expected JSON report. For an invoice or a different delivery method, use the written purchase request below.
+3. **Verify the installation.** Extract the ZIP, open a terminal in its folder and run `python mailbox_review.py --input sample.json`. Compare the four findings with the bundled `sample-result.json`. The bundled sample and demo ran successfully on Windows with Python 3.11, 3.12 and 3.14.
+
+No mailbox sign-in is required. Your administrator checks live mail flow. For written findings and one recheck, [request the $250 review](#fixed-price-mailbox-migration-review).
+
+Moving from Amazon WorkMail? [Pair a redacted alias map with a destination list](https://robbzzilla.github.io/mailbox-evidence-checker-demo/workmail-alias-worksheet.html) for free. This browser worksheet keeps coverage unconfirmed and exports destination-only rows separately. [See the tested cutover example](sample-review.md#review-an-amazon-workmail-cutover).
 
 ### Which sample am I running?
 
