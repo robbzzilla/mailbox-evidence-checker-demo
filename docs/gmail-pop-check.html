@@ -105,8 +105,12 @@ button:hover{background:var(--tint)}
 #notes p{margin-top:.5rem;font-size:.94rem;color:var(--quiet)}
 #notes strong{color:var(--ink)}
 #notes details{align-self:start}
+#notes details+details{border-top:1px solid var(--line);padding-top:1rem;margin-top:.5rem}
+#notes details[open]+details{margin-top:1rem}
 summary{font-size:1.06rem;font-weight:690;letter-spacing:-.02em;cursor:pointer;min-height:44px}
 summary::marker{color:var(--sea)}
+#exampleLink{margin:-.5rem 0 .65rem}
+#forwarding-test{scroll-margin-block-start:1.1rem}
 footer{padding:1rem 0 1.6rem}
 #chosen,.print,.nojs{display:none}
 [hidden]{display:none!important}
@@ -150,7 +154,7 @@ footer{padding:1rem 0 1.6rem}
 <section class="nojs">
 <h2>Check how mail gets to Gmail</h2>
 <p>If you use Gmailify or Gmail on the web to fetch outside mail by POP, ask about provider forwarding or read the account separately in an IMAP app. Mail you previously imported stays in Gmail.</p>
-<p>Forwarding, Send as and apps that connect to Gmail via POP or IMAP can continue. Check one fresh message and its reply before changing settings. Turn on JavaScript for a checklist for your setup.</p>
+<p>Forwarding, Send as and apps that connect to Gmail via POP or IMAP can continue. If POP still runs, a message in Gmail alone can’t confirm forwarding. Ask your provider to verify the forward before changing a working setup. Turn on JavaScript for a checklist for your setup.</p>
 </section>
 </noscript>
 <section id="diagnostic" aria-label="Check one mail setup">
@@ -191,6 +195,7 @@ footer{padding:1rem 0 1.6rem}
 </fieldset>
 <h3 id="actionsTitle">What to check</h3>
 <ol id="list" aria-labelledby="actionsTitle"></ol>
+<div id="exampleLink" class="sources" hidden><a href="#forwarding-test">See a test with a delayed forward ↓</a></div>
 <div class="actions">
 <button type="button" id="copy">Copy checklist</button>
 <button type="button" id="print">Print</button>
@@ -211,11 +216,21 @@ footer{padding:1rem 0 1.6rem}
 <a href="https://support.google.com/mail/answer/16604719?hl=en">POP and Gmailify FAQ ↗</a>
 </div>
 </div>
+<div>
+<details id="forwarding-test">
+<summary>Did forwarding work, or did POP fetch the mail?</summary>
+<p>Imagine you email your old address from a third account. “Birch 42” appears once in Gmail. Your provider’s report shows two events for the test.</p>
+<p><strong>10:06 · Delivered to your old mailbox.</strong> POP could still collect that copy.</p>
+<p><strong>10:07 · Forward to Gmail delayed.</strong> The provider will try again. Leave the forwarding check open.</p>
+<p>Ask the provider to confirm a successful forward to the intended Gmail address for that test. Check that mail is visible there too. Keep your working setup while you check. Google has closed new web POP setups.</p>
+<p>If your host uses cPanel, <a href="https://docs.cpanel.net/cpanel/email/track-delivery/">Track Delivery</a> can show the destination and result. A third-party mail service can make this report unreliable. Ask the host to check if that applies or if no report is available.</p>
+</details>
 <details>
 <summary>Already moving an office to another provider?</summary>
 <p>First agree on a reporting time, a folder map and the aliases to check with your administrator. <a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#example-report">See a free example</a> of a missing count and a misdirected alias.</p>
 <p>For a planned migration, the <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#request-the-offline-checker-for-your-team">$39 offline checker</a> compares prepared records with Python 3.11+. A <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#fixed-price-mailbox-migration-review">$250 written review</a> covers one Google Workspace to Microsoft 365 batch of up to five mailboxes and one recheck. Your administrator handles live delivery tests.</p>
 </details>
+</div>
 </section>
 </main>
 <footer><span>Independent guide by Order Reliability Sprint · Reviewed Dec 30, 2026</span><a href="#choices" id="top">Back to choices ↑</a></footer>
@@ -280,8 +295,9 @@ const routes = {
     "title": "Forwarding can continue",
     "info": "Your other provider sends a copy to Gmail. This path does not depend on Gmail collecting mail by POP. Reading or deleting the copy in Gmail won’t update the original.",
     "checks": [
-      "Confirm the provider still forwards to the intended inbox and check what it keeps at the source.",
-      "Use a fresh test message. If it arrives twice, ask whether a second path also delivers it before changing anything."
+      "Keep your old setup while you test. Send a message with a unique subject to the old address from a separate account.",
+      "Verify that forwarding succeeded. Match the time, destination and delivery result with your provider. POP could still be fetching the same mail.",
+      "Check the message in the right Gmail inbox. If two copies arrive, check for a second route. Reply and verify the From address at the other end."
     ],
     "short": "Forwarded to Gmail"
   },
@@ -375,10 +391,11 @@ function update() {
   ['.source','.bridge','.dest'].forEach((el,i)=>q(el).textContent = route.nodes[i]);
   q('#options').hidden = !route.choose;
   q('#choiceText').textContent = route.choose ? path.text : '';
-  const checks = route.checks || [
-    'Confirm the new path with the person who manages the mailbox. Keep access to the original inbox while you test.',
-    'Send one fresh message from another account. Check that it arrives once in the intended inbox. Reply and confirm the sender address the recipient sees.'
-  ];
+  const checks = route.checks || (path === choices.forward ? routes.forward.checks : [
+    'Keep access to the original inbox. Confirm the app is reading that mailbox directly.',
+    'Send one fresh message from another account. Check the same message in the app and at the provider. Reply and verify the From address at the other end.'
+  ]);
+  q('#exampleLink').hidden = checks !== routes.forward.checks;
   const list = checks.map(item => {
     const line = document.createElement('li');
     const control = document.createElement('input');
@@ -428,7 +445,17 @@ q('#copy').addEventListener('click',async()=>{
   }
 });
 q('#print').addEventListener('click',()=>window.print());
+const example = q('#forwarding-test');
+function openExample() {
+  if (location.hash === '#forwarding-test') {
+    example.open = true;
+    example.scrollIntoView();
+  }
+}
+q('#exampleLink a').addEventListener('click',()=>{ example.open = true; });
+window.addEventListener('hashchange',openExample);
 update();
+openExample();
 </script>
 </body>
 </html>
