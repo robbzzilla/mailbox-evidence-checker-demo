@@ -32,6 +32,8 @@ A comparison depends on the administrator supplying complete reports taken at th
 
 For a Google Workspace to Microsoft 365 cutover, I review one batch of up to five mailboxes for **$250 USD**. The written report flags folder count differences, unresolved migration skips, and incorrect alias destinations. It includes one recheck. Delivery is within two business days after written scope approval and receipt of the complete agreed redacted inputs.
 
+[Check your Gmail setup and print a free checklist](https://robbzzilla.github.io/mailbox-evidence-checker-demo/gmail-pop-check.html). Choose how you read or send mail. No account access is needed.
+
 **Using another address in Gmail?** Google confirmed on December 16, 2026
 that third-party **Send as** will keep working, including addresses that
 use an external SMTP server. Previously imported mail stays in Gmail.

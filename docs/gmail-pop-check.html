@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="author" content="Robert Hampton, Order Reliability Sprint">
+<title>Gmail POP and Gmailify changes in January 2027 | Free mail check</title>
+<meta name="description" content="Will new mail still arrive? Pick how you use Gmail for a free, printable checklist. Covers web POP, forwarding, Gmailify, mobile accounts and Send as.">
+<link rel="canonical" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/gmail-pop-check.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Will I still get my mail in Gmail?">
+<meta property="og:description" content="Google is retiring web POP fetching and Gmailify in January 2027. Check which part of your setup changes.">
+<meta property="og:url" content="https://robbzzilla.github.io/mailbox-evidence-checker-demo/gmail-pop-check.html">
+<style>
+*{box-sizing:border-box}
+:root{--ink:#102f36;--quiet:#466069;--sea:#006258;--accent:#fdcb73;--paper:#f5f6f1;--line:#d6dfd9;--tint:#e0f3ea;--mono:ui-monospace,Consolas,monospace}
+body{font:1rem/1.48 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);margin:0;overflow-wrap:anywhere}
+main,nav,footer{width:min(72rem,92%);margin:auto}
+a{color:var(--sea);text-underline-offset:.19em;text-decoration-thickness:1px}
+a:hover{text-decoration-thickness:2px}
+nav,.brand,.tools,footer,.sources,.flag,.diagram,.actions{display:flex;align-items:center}
+nav,footer,.tools{justify-content:space-between;gap:.8rem;flex-wrap:wrap}
+nav{min-height:4.3rem;border-bottom:1px solid var(--line);padding:.52rem 0}
+nav a,footer a,.sources a,.jump{display:inline-flex;align-items:center;min-height:44px;font-size:.89rem;font-weight:620}
+nav .brand{color:var(--ink);text-decoration:none;letter-spacing:-.035em;gap:.6rem;font-size:1.04rem;font-weight:740}
+.brand svg{flex:none}
+.kicker,.flag,legend{font:700 .78rem/1.45 var(--mono);letter-spacing:.07em;text-transform:uppercase}
+.kicker{color:var(--sea)}
+h1,h2,h3,p{margin:0}
+header{display:grid;align-items:center;gap:1rem;grid-template-columns:1fr auto;padding:clamp(1.4rem,3.2vw,2.5rem) 0 1.65rem}
+h1{font-size:clamp(2rem,4.3vw,3.25rem);line-height:1.06;letter-spacing:-.056em;max-width:24ch;font-weight:745;margin:.44rem 0 .8rem}
+header p:last-child{color:var(--quiet);max-width:64ch}
+header svg{width:clamp(12rem,23vw,18rem);height:auto;margin-right:1.25rem}
+h2,h3{letter-spacing:-.036em;text-wrap:balance}
+h2{font-size:clamp(1.4rem,2.25vw,1.85rem);line-height:1.15}
+h3{font-size:1.1rem;line-height:1.38}
+main>section{padding:1.2rem 0}
+#diagnostic{display:grid;grid-template-columns:minmax(0, .92fr) minmax(0,1.2fr);gap:clamp(1.1rem,3.4vw,2.7rem);align-items:start;padding:.4rem 0 1.8rem}
+fieldset,legend{border:0;min-width:0;margin:0;padding:0}
+#choices legend{padding-bottom:.74rem}
+.select{display:block;position:relative;cursor:pointer}
+.select input{position:absolute;opacity:0;height:1px;width:1px;top:50%;left:1rem;margin:0}
+.select span{display:block}
+.select .pick{display:grid;grid-template-columns:1.22rem auto;align-items:center;gap:.75rem;padding:.76rem .86rem;background:#fff;border:1px solid var(--line);border-radius:.85rem}
+.select+.select{margin-top:.38rem}
+.select .pick:before{content:'';height:1.06rem;width:1.06rem;border-radius:50%;background:#fff;border:1.5px solid #82979a}
+.select input:checked+.pick{border-color:var(--sea);background:#e1f3eb;box-shadow:0 0 0 1px var(--sea)}
+.select input:checked+.pick:before{background:var(--sea);box-shadow:inset 0 0 0 3.5px white;border-color:var(--sea)}
+.select:hover .pick{border-color:var(--sea)}
+.pick b{display:block;line-height:1.24;letter-spacing:-.018em;font-weight:670}
+.pick small{font-size:.84rem;line-height:1.32;display:block;color:var(--quiet);margin-top:.16rem}
+:focus-visible,.select input:focus-visible+span{outline:3px solid #205ebe;outline-offset:3px}
+.jump{display:none}
+article{border-radius:1.22rem;background:white;border:1px solid var(--line);box-shadow:0 8px 24px #092f3508;scroll-margin:1.1rem}
+article>div{padding:clamp(1rem,2.2vw,1.7rem)}
+.cover{background:#103b3e;color:white;border-radius:1.18rem 1.18rem 0 0}
+.flag{width:fit-content;gap:.42rem;color:#153538;background:var(--accent);border-radius:3rem;padding:.29rem .68rem;font-size:.71rem}
+.flag:before{content:"";border:2px solid currentColor;border-radius:50%;width:.35rem;height:.35rem}
+[data-state="keep"] .flag{background:#a7eace}
+[data-state="check"] .flag{background:#e1e9f5}
+.cover h2{margin:.84rem 0 .75rem}
+.cover>p:last-child{color:#f0f7f4;max-width:64ch}
+.diagram{margin-bottom:1.3rem;justify-content:space-between;gap:.55rem;text-align:center;font-size:.89rem;font-weight:670}
+.diagram .source,.diagram .dest{min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:.6rem;padding:.66rem .88rem;line-height:1.27}
+.bridge{flex:auto;min-width:2.8rem;color:var(--sea);font:.8rem var(--mono);position:relative;padding:.36rem .3rem .45rem;border-bottom:2px solid;margin-top:-.6rem}
+.bridge:after{content:"";position:absolute;bottom:-5px;right:1px;transform:rotate(45deg);width:6px;height:6px;border-top:2px solid;border-right:2px solid}
+[data-state="change"] .bridge{border-bottom-style:dashed;color:#884300}
+[data-state="check"] .bridge{border-bottom-style:dotted;color:var(--quiet)}
+#options{margin:0 0 1.17rem}
+#options legend{font:660 1rem/1.4 system-ui;letter-spacing:-.02em;text-transform:none;margin-bottom:.48rem}
+#paths{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#paths label{margin:0}
+#paths span{display:flex;align-items:center;justify-content:center;text-align:center;color:var(--sea);min-height:44px;border-radius:.61rem;border:1px solid #9bbcb3;font-size:.9rem;font-weight:685;padding:.48rem .4rem}
+#paths span:hover{background:var(--tint)}
+#paths input:checked+span{background:var(--sea);border-color:var(--sea);color:white}
+#choiceText{color:var(--quiet);margin-top:.65rem;font-size:.93rem}
+ol{margin:.55rem 0 1rem;padding:0;list-style:none;font-size:.96rem}
+li label{display:flex;align-items:flex-start;min-height:44px;gap:.75rem;cursor:pointer;padding:.32rem 0}
+li input{margin:.12rem 0 0;width:1.14rem;height:1.14rem;accent-color:var(--sea);flex:none;cursor:pointer}
+li input:checked+span{color:var(--sea)}
+.phone{display:none}#choose{scroll-margin-top:1rem}
+button{color:var(--sea);font:650 .94rem/1.3 system-ui;position:relative;background:transparent;cursor:pointer;min-height:44px;border-radius:.6rem;border:1px solid #91aaa4;padding:.64rem 1rem}
+button:hover{background:var(--tint)}
+#copy{color:white;background:var(--ink);border-color:var(--ink)}
+#copy:hover{background:var(--sea)}
+.actions{gap:.55rem;flex-wrap:wrap;padding-top:1rem;border-top:1px solid var(--line)}
+#notice{color:var(--sea);font-weight:610;font-size:.9rem}
+#manual{display:block;width:100%;min-height:12rem;font:1rem/1.42 system-ui;margin-top:1rem}
+.private,.note,footer{font-size:.87rem;color:var(--quiet)}
+.private{margin-top:.8rem}
+.sources{gap:0 1.4rem;flex-wrap:wrap;margin-top:.55rem}
+#notes{border-block:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:2rem;padding:1.56rem 0}
+#notes p{margin-top:.5rem;font-size:.94rem;color:var(--quiet)}
+#notes strong{color:var(--ink)}
+#notes details{align-self:start}
+summary{font-size:1.06rem;font-weight:690;letter-spacing:-.02em;cursor:pointer;min-height:44px}
+summary::marker{color:var(--sea)}
+footer{padding:1rem 0 1.6rem}
+#chosen,.print,.nojs{display:none}
+[hidden]{display:none!important}
+@media(max-width:900px){header svg{width:11rem;margin:0}#diagnostic{gap:1.13rem;grid-template-columns:minmax(0,.94fr) minmax(0,1.1fr)}.pick small{font-size:.83rem}}
+@media(max-width:760px){header{grid-template-columns:auto;padding:1.25rem 0 1.15rem}header svg{display:none}#diagnostic,#notes{grid-template-columns:auto}#diagnostic{gap:.48rem}#notes{gap:1.25rem}.jump{display:inline-flex}#choices{display:none}.phone{display:block}.phone label{display:block;font-weight:675;margin-bottom:.5rem}select{font:620 1rem/1.3 system-ui;background:#fff;color:var(--ink);border:1.5px solid var(--sea);border-radius:.65rem;min-height:48px;width:100%;padding:.65rem .5rem;text-overflow:ellipsis}#detail{color:var(--quiet);font-size:.9rem;margin:.42rem 0}#choose .tools{margin:0 0 .6rem}.private{font-size:.84rem}.select .pick{padding:.68rem .76rem}.tools{margin-top:.1rem}.tools .private{margin:0}.tools{gap:.3rem 1rem}.diagram .source,.diagram .dest{padding:.65rem .5rem}.diagram{font-size:.85rem}.brand{max-width:100%}nav{min-height:0;gap:.3rem}#options{margin-bottom:1.2rem}}
+@media(max-width:500px){.private{max-width:none}nav .brand{font-size:.97rem}nav a:last-child{font-size:.82rem}#copy,#print{flex-grow:1}nav{row-gap:0}nav a:last-child{display:none}h1{font-size:clamp(1.82rem,8.4vw,2.54rem)}header{padding:.98rem 0 .9rem}.diagram{gap:.4rem;font-size:.8rem}.bridge{font-size:.76rem}.cover h2{margin-top:.77rem}#notes{padding:1.2rem 0}}
+@media(max-width:370px){.diagram{display:grid;grid-template-columns:1fr;gap:0}.bridge{margin:.48rem auto;border:0;padding:0}.bridge:after{position:static;margin:.2rem auto .4rem;display:block;transform:rotate(135deg)}.select .pick{gap:.45rem}.private{max-width:none}#paths{grid-template-columns:auto}}
+@media(forced-colors:active){.select input{opacity:1;height:1rem;width:1rem;top:calc(50% - .5rem);left:.8rem}.select .pick:before{visibility:hidden}#paths span{padding-left:2.2rem}.select input:checked+span{outline:3px solid Highlight;outline-offset:-4px}}
+@media print{@page{margin:14mm}body{color:#000;background:white;font-size:11pt}nav,header,#choose,footer,.actions,#manual,#notes,.jump,.sources,#paths,#options legend{display:none!important}#diagnostic{display:block;padding:0}#chosen,.print{display:block;font-size:11pt;color:black;margin:0 0 .7rem}main{width:100%}article{border:0;box-shadow:none}article>div{padding:0}.cover,.cover>p:last-child,.flag,.bridge,#choiceText{color:black!important;background:none}.flag{padding:0}.cover h2{font-size:1.4rem}#choiceText{font-size:11pt}.diagram{margin:1rem 0}ol{font-size:11pt}li label{min-height:0;break-inside:avoid}li input{appearance:none;border:1px solid black;padding:0;margin:.09rem 0 0;width:1rem;height:1rem}li input:checked:before{content:"✓";display:block;font:700 .9rem/1 system-ui;text-align:center}.print{margin-top:1rem}.print:last-of-type{font-size:10pt}.diagram .source,.diagram .dest{border-color:#222}.flag:before{display:none}.bridge{margin-top:-.6rem}a{color:black;text-decoration:none}}
+</style>
+<noscript><style>#diagnostic{display:none}.nojs{display:block;padding:1rem 0}.nojs p{margin:.7rem 0}</style></noscript>
+</head>
+<body>
+<nav aria-label="Mailbox tools">
+<a class="brand" href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/"><svg aria-hidden="true" viewBox="0 0 34 32" width="34" height="32" fill="none"><rect width="34" height="32" rx="9" fill="#006357"/><path d="M7 10h20v13H7z M7 10l10 8 10-8" stroke="white" stroke-width="1.8" stroke-linejoin="round"/><circle cx="26" cy="9" r="4" fill="#ffda92" stroke="#006357" stroke-width="1.6"/></svg>Mailbox Evidence Checker</a>
+<a href="#notes">Google guidance ↓</a>
+</nav>
+<main>
+<header>
+<div>
+<p class="kicker">Gmail changes &nbsp; / &nbsp; January 2027</p>
+<h1>Will I still get my mail in Gmail?</h1>
+<p>Gmail is retiring Gmailify and web POP fetching. <strong>“Send as” will keep working.</strong> Check one setup at a time. Your choices stay in this browser. No sign-in needed.</p>
+</div>
+<svg aria-hidden="true" width="274" height="120" viewBox="0 0 274 120" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M14 89H59c42 0 37-54 72-54h76" stroke="#87a8a2" stroke-width="2" stroke-dasharray="3 6"/>
+<path d="M25 24h45c39 0 36 66 81 66h58" stroke="#006357" stroke-width="3"/>
+<circle cx="25" cy="24" r="7" stroke="#006357" stroke-width="2.5" fill="#f5f6f1"/>
+<circle cx="14" cy="89" r="7" fill="#fdcb73" stroke="#103b3e" stroke-width="2.5"/>
+<g transform="rotate(-9 60 68)"><rect x="31" y="48" width="56" height="40" rx="6" stroke="#123e3f" stroke-width="2.5" fill="#fffef8"/><path d="m34 52 25 19 25-19M34 83l17-17m16 0 17 17" stroke="#123e3f" stroke-width="2.5"/></g>
+<path d="m113 69 9 12-14-1" stroke="#006357" stroke-width="3"/>
+<rect x="173" y="11" width="93" height="100" rx="18" fill="#123e3f"/>
+<rect x="168" y="6" width="93" height="100" rx="18" fill="#d9f3e6" stroke="#123e3f" stroke-width="2.5"/>
+<path d="M186 27h57M186 37h30" stroke="#006357" stroke-width="4"/>
+<path fill="#fff" stroke="#123e3f" stroke-width="2.5" d="M185 72l6-20h47l6 20v17h-59z"/>
+<path d="M185 72h17l5 7h16l5-7h16v17h-59z" fill="#fdcb73" stroke="#123e3f" stroke-width="2.5"/>
+<circle cx="251" cy="18" r="13" fill="#fdcb73" stroke="#123e3f" stroke-width="2.5"/><path d="M245 18l4 4 8-9" stroke="#123e3f" stroke-width="3"/>
+</svg>
+</header>
+<noscript>
+<section class="nojs">
+<h2>Check how mail gets to Gmail</h2>
+<p>If you use Gmailify or Gmail on the web to fetch outside mail by POP, ask about provider forwarding or read the account separately in an IMAP app. Mail you previously imported stays in Gmail.</p>
+<p>Forwarding, Send as and apps that connect to Gmail via POP or IMAP can continue. Check one fresh message and its reply before changing settings. Turn on JavaScript for a checklist for your setup.</p>
+</section>
+</noscript>
+<section id="diagnostic" aria-label="Check one mail setup">
+<div id="choose" tabindex="-1">
+<div class="phone"><label for="phone">How do you use Gmail?</label><select id="phone" aria-describedby="detail"></select><p id="detail"></p></div>
+<fieldset id="choices">
+<legend>How do you use Gmail?</legend>
+<label class="select"><input type="radio" name="route" value="unknown" checked><span class="pick"><span><b>I’m not sure how mail arrives</b><small>Check the settings before changing anything</small></span></span></label>
+<label class="select"><input type="radio" name="route" value="pop"><span class="pick"><span><b>Gmail fetches outside mail</b><small>Gmail on the web uses “Check mail from other accounts” (POP)</small></span></span></label>
+<label class="select"><input type="radio" name="route" value="link"><span class="pick"><span><b>I linked an account with Gmailify</b><small>Gmail features applied to another provider’s account</small></span></span></label>
+<label class="select"><input type="radio" name="route" value="forward"><span class="pick"><span><b>My provider forwards to Gmail</b><small>A forwarding rule at the other provider</small></span></span></label>
+<label class="select"><input type="radio" name="route" value="mobile"><span class="pick"><span><b>I switch accounts in the Gmail app</b><small>I switch between separate accounts on my phone or tablet</small></span></span></label>
+<label class="select"><input type="radio" name="route" value="client"><span class="pick"><span><b>A mail app reads my Gmail inbox</b><small>Outlook or another app connects to Gmail by POP or IMAP</small></span></span></label>
+<label class="select"><input type="radio" name="route" value="send"><span class="pick"><span><b>I send from a different address</b><small>“Send mail as” or a custom domain in Gmail</small></span></span></label>
+</fieldset>
+<div class="tools">
+<p class="private">Changing setups or options resets the checklist.</p>
+
+</div>
+</div>
+<article id="answer" aria-labelledby="title" tabindex="-1">
+<p class="print"><b>Gmail changes • January 2027</b></p>
+<p id="chosen"></p>
+<div class="cover" aria-live="polite" aria-atomic="true">
+<p class="flag" id="flag"></p>
+<h2 id="title"></h2>
+<p id="summary"></p>
+</div>
+<div>
+<div class="diagram" aria-hidden="true"><span class="source"></span><span class="bridge"></span><span class="dest"></span></div>
+<fieldset id="options">
+<legend>What do you want to keep?</legend>
+<div id="paths">
+<label class="select"><input type="radio" name="goal" value="forward" checked><span>One inbox</span></label>
+<label class="select"><input type="radio" name="goal" value="app"><span>Synced folders</span></label>
+</div>
+<p id="choiceText" aria-live="polite"></p>
+</fieldset>
+<h3 id="actionsTitle">What to check</h3>
+<ol id="list" aria-labelledby="actionsTitle"></ol>
+<div class="actions">
+<button type="button" id="copy">Copy checklist</button>
+<button type="button" id="print">Print</button>
+<span id="notice" role="status"></span>
+</div>
+<textarea id="manual" aria-label="Select and copy your checklist" readonly hidden></textarea>
+<a href="#choose" class="jump">Check another setup ↑</a>
+<p class="print">Independent guide by Order Reliability Sprint • December 30, 2026<br>Google Help — https://support.google.com/mail/answer/17101213</p>
+</div>
+</article>
+</section>
+<section id="notes" aria-label="Sources and migration guidance">
+<div>
+<h3>What happens to old messages?</h3>
+<p>Messages already imported into Gmail stay there. Google also supports a one-time import. It won’t keep new messages in sync. You don’t need to move your history just because these features are ending.</p>
+<div class="sources">
+<a href="https://support.google.com/mail/answer/17101213?hl=en">Google’s December update ↗</a>
+<a href="https://support.google.com/mail/answer/16604719?hl=en">POP and Gmailify FAQ ↗</a>
+</div>
+</div>
+<details>
+<summary>Already moving an office to another provider?</summary>
+<p>First agree on a reporting time, a folder map and the aliases to check with your administrator. <a href="https://robbzzilla.github.io/mailbox-evidence-checker-demo/#example-report">See a free example</a> of a missing count and a misdirected alias.</p>
+<p>For a planned migration, the <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#request-the-offline-checker-for-your-team">$39 offline checker</a> compares prepared records with Python 3.11+. A <a href="https://github.com/robbzzilla/mailbox-evidence-checker-demo#fixed-price-mailbox-migration-review">$250 written review</a> covers one Google Workspace to Microsoft 365 batch of up to five mailboxes and one recheck. Your administrator handles live delivery tests.</p>
+</details>
+</section>
+</main>
+<footer><span>Independent guide by Order Reliability Sprint · Reviewed Dec 30, 2026</span><a href="#choices" id="top">Back to choices ↑</a></footer>
+<script>
+'use strict';
+const routes = {
+  "unknown": {
+    "label": "I’m not sure how mail arrives",
+    "hint": "Check the settings before changing anything",
+    "state": "check",
+    "nodes": [
+      "Other inbox",
+      "Check path",
+      "Gmail"
+    ],
+    "title": "First, trace one new message",
+    "info": "The same address can have separate routes for receiving and sending. Seeing a message in Gmail or having a “Send as” address alone doesn’t identify your incoming route.",
+    "checks": [
+      "On a computer, open Gmail settings → See all settings → Accounts and Import (or Accounts). Look for “Check mail from other accounts” and any Gmailify link.",
+      "Check for forwarding at the original provider, or ask your administrator. A missing setting alone does not prove how mail arrives.",
+      "Use one new test message to compare inboxes. Confirm the path before anyone removes a link or changes mail settings."
+    ],
+    "short": "I’m not sure"
+  },
+  "pop": {
+    "label": "Gmail fetches outside mail",
+    "hint": "Gmail on the web uses “Check mail from other accounts” (POP)",
+    "state": "change",
+    "nodes": [
+      "Other provider",
+      "POP fetch",
+      "Gmail web"
+    ],
+    "title": "Plan a new way to receive mail",
+    "info": "Gmail on the web will stop picking up new messages from the other mailbox by POP. Mail you already imported stays in Gmail. Sending from the other address can continue.",
+    "choose": true,
+    "short": "Gmail collects via POP"
+  },
+  "link": {
+    "label": "I linked an account with Gmailify",
+    "hint": "Gmail features applied to another provider’s account",
+    "state": "change",
+    "nodes": [
+      "Other account",
+      "Gmailify",
+      "Gmail"
+    ],
+    "title": "Check how you’ll read new mail",
+    "info": "The Gmailify link ends. Gmail’s categories and spam protection will no longer apply through that link. Messages already brought into Gmail stay there.",
+    "choose": true,
+    "short": "Gmailify"
+  },
+  "forward": {
+    "label": "My provider forwards to Gmail",
+    "hint": "A forwarding rule at the other provider",
+    "state": "keep",
+    "nodes": [
+      "Other provider",
+      "Forwards",
+      "Gmail"
+    ],
+    "title": "Forwarding can continue",
+    "info": "Your other provider sends a copy to Gmail. This path does not depend on Gmail collecting mail by POP. Reading or deleting the copy in Gmail won’t update the original.",
+    "checks": [
+      "Confirm the provider still forwards to the intended inbox and check what it keeps at the source.",
+      "Use a fresh test message. If it arrives twice, ask whether a second path also delivers it before changing anything."
+    ],
+    "short": "Forwarded to Gmail"
+  },
+  "mobile": {
+    "label": "I switch accounts in the Gmail app",
+    "hint": "I switch between separate accounts on my phone or tablet",
+    "state": "keep",
+    "nodes": [
+      "Other provider",
+      "Direct",
+      "Gmail app"
+    ],
+    "title": "Keep using the separate account",
+    "info": "The Gmail app can still read the other mailbox directly with IMAP. Android also supports direct POP. This does not copy the account into Gmail on the web.",
+    "checks": [
+      "Switch to the other account in the app. Confirm it is separate and check for any Gmailify link.",
+      "Compare one recent message in that inbox with the provider’s own webmail. If you also rely on Gmail on the web, check that path separately."
+    ],
+    "short": "Gmail mobile app"
+  },
+  "client": {
+    "label": "A mail app reads my Gmail inbox",
+    "hint": "Outlook or another app connects to Gmail by POP or IMAP",
+    "state": "keep",
+    "nodes": [
+      "Gmail",
+      "POP or IMAP",
+      "Mail app"
+    ],
+    "title": "The direction matters",
+    "info": "Your app collects Gmail messages. Google is ending the opposite direction, where Gmail on the web fetches from another mailbox. Apps can still read Gmail by POP or IMAP.",
+    "checks": [
+      "Confirm Gmail is the account the app reads. Leave working account settings in place.",
+      "Compare a fresh message in Gmail on the web and in the app. Check any outside mailbox feeding that Gmail account separately."
+    ],
+    "short": "An app reads Gmail"
+  },
+  "send": {
+    "label": "I send from a different address",
+    "hint": "“Send mail as” or a custom domain in Gmail",
+    "state": "keep",
+    "nodes": [
+      "Gmail",
+      "Send as",
+      "Recipient"
+    ],
+    "title": "Keep your sending address",
+    "info": "Google reversed its earlier plan. “Send as” will remain available, including third-party addresses that use an external SMTP server. You don’t need to change a working setup for this announcement.",
+    "checks": [
+      "Check the From address on a new message and a reply. Use a second account you control.",
+      "Confirm where the reply arrives. If Gmail pulls replies in by POP on the web, plan a new incoming path even though sending still works."
+    ],
+    "short": "Send mail as"
+  }
+};
+const choices = {
+  "forward": {
+    "label": "One inbox",
+    "text": "Ask the original provider or administrator whether forwarding is allowed. It sends new mail to Gmail. Reading or deleting a forwarded copy won’t sync back to the other mailbox."
+  },
+  "app": {
+    "label": "Synced folders",
+    "text": "Use the other account directly in a mail app with IMAP if the provider supports it. Folders stay with the original provider. You can switch accounts in the Gmail mobile app."
+  }
+};
+const labels = {change:'Changes in January',keep:'Still supported',check:'Confirm the setup'};
+const q = s => document.querySelector(s);
+let version = 0;
+let headline = [];
+const phone = q('#phone');
+for(const [key,obj] of Object.entries(routes)) phone.add(new Option(obj.short || obj.label,key));
+
+function clearCopy() {
+  version++;
+  q('#notice').textContent = '';
+  q('#manual').hidden = true;
+  q('#manual').value = '';
+}
+function update() {
+  clearCopy();
+  const route = routes[q('[name=route]:checked').value];
+  phone.value = q('[name=route]:checked').value;
+  q('#detail').textContent = route.hint;
+  const path = choices[q('[name=goal]:checked').value];
+  const flag = labels[route.state];
+  q('#answer').dataset.state = route.state;
+  q('#chosen').textContent = route.label;
+  q('#flag').textContent = flag;
+  q('#title').textContent = route.title;
+  q('#summary').textContent = route.info;
+  ['.source','.bridge','.dest'].forEach((el,i)=>q(el).textContent = route.nodes[i]);
+  q('#options').hidden = !route.choose;
+  q('#choiceText').textContent = route.choose ? path.text : '';
+  const checks = route.checks || [
+    'Confirm the new path with the person who manages the mailbox. Keep access to the original inbox while you test.',
+    'Send one fresh message from another account. Check that it arrives once in the intended inbox. Reply and confirm the sender address the recipient sees.'
+  ];
+  const list = checks.map(item => {
+    const line = document.createElement('li');
+    const control = document.createElement('input');
+    control.type = 'checkbox';
+    const name = document.createElement('span');
+    name.textContent = item;
+    const label = document.createElement('label');
+    label.append(control,name);
+    line.appendChild(label);
+    return line;
+  });
+  q('#list').replaceChildren(...list);
+  headline = ['Gmail changes • January 2027',route.label,flag + ' — ' + route.title,route.info,
+    ...(route.choose ? [path.label + ' — ' + path.text] : []),
+  ];
+}
+function getText() {
+  const rows = Array.from(q('#list').children, li =>
+    (li.querySelector('input').checked ? '[x] ' : '[ ] ') + li.textContent);
+  return [...headline, rows.join('\n'),
+    'Google Help — https://support.google.com/mail/answer/17101213',
+    'Independent guide by Order Reliability Sprint • December 30, 2026'].join('\n\n');
+}
+phone.addEventListener('change',()=>{
+  q('[name=route][value="' + phone.value + '"]').checked = true;
+  update();
+});
+q('#choices').addEventListener('change',update);
+q('#options').addEventListener('change',update);
+q('#list').addEventListener('change',clearCopy);
+window.addEventListener('pageshow',e=>{ if (!e.persisted) update(); });
+q('#copy').addEventListener('click',async()=>{
+  const text = getText(), was = version;
+  try {
+    await navigator.clipboard.writeText(text);
+    if (was !== version) return;
+    q('#manual').hidden = true;
+    q('#notice').textContent='Checklist copied.';
+  } catch {
+    if (was !== version) return;
+    const manual=q('#manual');
+    manual.value=text;
+    manual.hidden=false;
+    manual.focus();
+    manual.select();
+    q('#notice').textContent='Copy the selected text below.';
+  }
+});
+q('#print').addEventListener('click',()=>window.print());
+update();
+</script>
+</body>
+</html>
